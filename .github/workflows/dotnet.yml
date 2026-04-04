@@ -24,5 +24,3 @@ jobs:
       run: dotnet restore
     - name: Build
       run: dotnet build --no-restore
-    - name: Run
-      run: dotnet run --project O.DND.TA.PatientManagement.AppHost/apphost.csproj
