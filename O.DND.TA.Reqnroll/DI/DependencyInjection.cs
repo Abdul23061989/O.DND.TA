@@ -9,7 +9,7 @@
             var container = new WindsorContainer();
 
             // Register step definition classes
-            container.Register(Component.For<MathematicalOperations_Stepdefinitions>());
+            container.Register(Component.For<PatientManagement_Stepdefinitions>());
 
             return container;
         }

@@ -1,0 +1,29 @@
+@model IEnumerable<O.DND.TA.PatientManagement.Shared.Models.Patient>
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var patientCount = Model?.Count() ?? 0;
+}
+
+<div class="page-header">
+    <div></div>
+</div>
+
+<div class="summary-card total-card">
+    <h3>Total Patients</h3>
+    <p class="tile-value">@patientCount</p>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success" style="padding: 15px; border-left: 4px solid #28a745; background-color: #d4edda; border-radius: 4px;">
+        <strong>✓ Success:</strong> @TempData["Message"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="error-message">@TempData["Error"]</div>
+}
+
+

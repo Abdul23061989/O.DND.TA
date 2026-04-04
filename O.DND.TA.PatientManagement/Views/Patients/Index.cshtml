@@ -1,0 +1,108 @@
+@model IEnumerable<O.DND.TA.PatientManagement.Shared.Models.Patient>
+
+@{
+    ViewData["Title"] = "Patients";
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="error-message">@TempData["Error"]</div>
+}
+
+@if (Model != null && Model.Any())
+{
+    <div class="page-action-row">
+        <a class="btn btn-primary" href="@Url.Action("Create", "Patient")">Add Patient</a>
+        <a class="btn btn-secondary" href="@Url.Action("Export", "Patients")">Export</a>
+        <input type="text" id="searchInput" placeholder="Search patients..." style="margin-left: auto; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" />
+    </div>
+    <div class="table-card wide-table" style="overflow-x: auto; width: 120%;">
+        <table class="patient-table" style="border-collapse: collapse; width: 100%;">
+            <thead>
+                <tr>
+                    <th>CPUID</th>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="patientTableBody">
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span>@p.Id</span>
+                            <button type="button" class="copy-btn" data-value="@p.Id" title="Copy CPUID" style="background: none; border: none; cursor: pointer; color: #0066cc; font-size: 16px; padding: 0;">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </td>
+                    <td>@p.FirstName</td>
+                    <td>@p.LastName</td>
+                    <td>@p.Age</td>
+                    <td>@p.Gender</td>
+                    <td>
+                        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+                            <a class="btn btn-secondary" href="@Url.Action("Edit", "Patient", new { id = p.Id })">Edit</a>
+                            <form method="post" asp-action="Delete" asp-controller="Patient" asp-route-id="@p.Id" style="display:inline; margin:0; padding:0;">
+                                <button type="submit" class="btn btn-remove">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <p>No patients found. Click Add Patient to create a new patient record.</p>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.copy-btn').forEach(function (btn) {
+                btn.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    var value = btn.getAttribute('data-value');
+                    navigator.clipboard.writeText(value).then(function () {
+                        var originalHTML = btn.innerHTML;
+                        btn.innerHTML = '<i class="fas fa-check"></i>';
+                        btn.style.color = '#28a745';
+                        setTimeout(function () {
+                            btn.innerHTML = originalHTML;
+                            btn.style.color = '#0066cc';
+                        }, 2000);
+                    }).catch(function (err) {
+                        alert('Failed to copy: ' + err);
+                    });
+                });
+            });
+
+            // Search functionality
+            const searchInput = document.getElementById('searchInput');
+            const tableBody = document.getElementById('patientTableBody');
+            const rows = Array.from(tableBody.querySelectorAll('tr'));
+
+            searchInput.addEventListener('input', function() {
+                const query = this.value.toLowerCase();
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = text.includes(query) ? '' : 'none';
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,45 @@
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - OralCare360 Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-left">
+            <div class="brand">
+                <span class="brand-title">OralCare360 Management System</span>
+            </div>
+            @{
+                var loggedInUser = HttpContextAccessor.HttpContext?.Session.GetString("User");
+            }
+            @if (!string.IsNullOrEmpty(loggedInUser))
+            {
+                <nav class="main-nav">
+                    <a href="/">Dashboard</a>
+                    <a href="/Patients">Patients</a>
+                    <a href="/Appointments">Appointments</a>
+                </nav>
+            }
+        </div>
+        <div class="header-right">
+            @if (!string.IsNullOrEmpty(loggedInUser))
+            {
+                <span class="user-badge">Logged in as <strong>@loggedInUser</strong></span>
+                <a class="logout-link" href="/Login/Logout">Logout</a>
+            }
+        </div>
+    </header>
+    <main role="main" class="container">
+        @RenderBody()
+    </main>
+    <footer class="app-footer">
+        <p>&copy; @DateTime.Now.Year - OralCare360 Management System</p>
+    </footer>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

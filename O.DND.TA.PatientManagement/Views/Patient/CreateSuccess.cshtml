@@ -1,0 +1,33 @@
+@model O.DND.TA.PatientManagement.Shared.Models.Patient
+
+@{
+    ViewData["Title"] = "Patient Created";
+}
+
+<div class="page-card success-card">
+    <div class="page-header">
+        <div>
+            <h2>Patient Submitted Successfully</h2>
+            <p>@ViewBag.Message</p>
+        </div>
+        <a class="btn btn-primary" href="/">Go to Home</a>
+    </div>
+
+    <div class="summary-card">
+        <h3>Patient Summary</h3>
+        <dl>
+            <dt>ID</dt>
+            <dd>@Model.Id</dd>
+            <dt>First Name</dt>
+            <dd>@Model.FirstName</dd>
+            <dt>Last Name</dt>
+            <dd>@Model.LastName</dd>
+            <dt>ID (Passport)</dt>
+            <dd>@Model.PassportId</dd>
+            <dt>Age</dt>
+            <dd>@Model.Age</dd>
+            <dt>Gender</dt>
+            <dd>@Model.Gender</dd>
+        </dl>
+    </div>
+</div>

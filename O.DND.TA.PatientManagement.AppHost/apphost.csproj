@@ -1,0 +1,14 @@
+<Project Sdk="Aspire.AppHost.Sdk/13.2.1">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="apphost.cs" />
+    <PackageReference Include="Aspire.Hosting.Redis" Version="13.2.1" />
+    <ProjectReference Include="..\O.DND.TA.PatientManagement.Api\O.DND.TA.PatientManagement.Api.csproj" />
+    <ProjectReference Include="..\O.DND.TA.PatientManagement\O.DND.TA.PatientManagement.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,106 @@
+@model O.DND.TA.PatientManagement.Shared.Models.Patient
+
+@{
+    ViewData["Title"] = "Update Patient";
+}
+
+<div class="page-card">
+    <div class="page-header">
+        <div>
+            <div class="page-header-title-row">
+                <h2>Update Patient</h2>
+                <a class="btn btn-secondary" href="@Url.Action("Index", "Patients")">Back to Patients</a>
+            </div>
+            <p>Update patient details and submit to save the changes.</p>
+        </div>
+    </div>
+
+    @if (ViewData.ModelState.ErrorCount > 0)
+    {
+        <div asp-validation-summary="ModelOnly" class="error-message"></div>
+    }
+
+    <form method="post" asp-action="Edit" id="updateForm">
+        <input type="hidden" asp-for="Id" />
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label asp-for="FirstName">First Name</label>
+                <input asp-for="FirstName" required />
+            </div>
+            <div class="form-group half-width">
+                <label asp-for="LastName">Last Name</label>
+                <input asp-for="LastName" required />
+            </div>
+        </div>
+        <div class="form-group">
+            <label asp-for="PassportId">ID (Passport)</label>
+            <input asp-for="PassportId" required />
+        </div>
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label asp-for="DateOfBirth">Date of Birth</label>
+                <input asp-for="DateOfBirth" type="date" required id="dob" />
+            </div>
+            <div class="form-group half-width">
+                <label>Age</label>
+                <input type="text" id="age" readonly value="@Model.Age" />
+            </div>
+        </div>
+        <div class="form-group">
+            <label asp-for="Gender">Gender</label>
+            <select asp-for="Gender" required>
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary" id="updateBtn" disabled>Update</button>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var form = document.getElementById('updateForm');
+            var updateBtn = document.getElementById('updateBtn');
+            var inputs = Array.from(form.querySelectorAll('input, select'));
+            var initialValues = inputs.reduce(function (acc, input) {
+                acc[input.name] = input.value;
+                return acc;
+            }, {});
+
+            function checkChanged() {
+                var changed = inputs.some(function (input) {
+                    return input.value !== initialValues[input.name];
+                });
+                updateBtn.disabled = !changed;
+            }
+
+            inputs.forEach(function (input) {
+                input.addEventListener('input', checkChanged);
+                input.addEventListener('change', checkChanged);
+            });
+
+            document.getElementById('dob').addEventListener('change', function() {
+                const dob = new Date(this.value);
+                const today = new Date();
+                let age = today.getFullYear() - dob.getFullYear();
+                const monthDiff = today.getMonth() - dob.getMonth();
+                if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+                    age--;
+                }
+                document.getElementById('age').value = age;
+                checkChanged(); // Trigger check since age changed
+            });
+
+            checkChanged();
+
+            form.addEventListener('submit', function (event) {
+                if (!confirm('Are you sure you want to update this patient record?')) {
+                    event.preventDefault();
+                }
+            });
+        });
+    </script>
+}

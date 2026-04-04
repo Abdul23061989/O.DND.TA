@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="7.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\O.DND.TA.PatientManagement.Shared\O.DND.TA.PatientManagement.Shared.csproj" />
+    <ProjectReference Include="..\O.DND.TA.PatientManagement.ServiceDefaults\O.DND.TA.PatientManagement.ServiceDefaults.csproj" />
+  </ItemGroup>
+
+</Project>

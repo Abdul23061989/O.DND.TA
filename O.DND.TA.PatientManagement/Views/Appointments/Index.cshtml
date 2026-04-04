@@ -1,0 +1,59 @@
+@model IEnumerable<O.DND.TA.PatientManagement.Shared.Models.Appointment>
+
+@{
+    ViewData["Title"] = "Appointments";
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-header-title-row">
+            <h2>Appointments</h2>
+            <a class="btn btn-secondary" href="@Url.Action("Create", "Appointments")">Schedule an Appointment</a>
+        </div>
+        <p>View upcoming appointment schedules sorted by the next appointment first.</p>
+    </div>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+@if (Model != null && Model.Any())
+{
+    <div class="table-card wide-table" style="overflow-x: auto;">
+        <table class="patient-table">
+            <thead>
+                <tr>
+                    <th>Patient First Name</th>
+                    <th>Patient Last Name</th>
+                    <th>Appointment Date and Time</th>
+                    <th>Consultation Doctor</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var appointment in Model)
+            {
+                <tr>
+                    <td>@appointment.PatientFirstName</td>
+                    <td>@appointment.PatientLastName</td>
+                    <td>@appointment.AppointmentDateAndTime</td>
+                    <td>@appointment.DoctorName</td>
+                    <td>
+                        <form method="post" asp-action="Delete" asp-controller="Appointments" asp-route-id="@appointment.Id" style="display:inline; margin:0;">
+                            <button type="submit" class="btn btn-remove">Cancel</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <p>No appointments have been scheduled yet. Click Schedule an Appointment to book one.</p>
+    </div>
+}

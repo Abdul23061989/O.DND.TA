@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "O.DND.TA.NUnit", "O.DND.TA.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "O.DND.TA.Reqnroll", "O.DND.TA.Reqnroll\O.DND.TA.Reqnroll.csproj", "{D3CAC557-B266-4337-A9F0-0F9F68F35960}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "O.DND.TA.PatientManagement", "O.DND.TA.PatientManagement\O.DND.TA.PatientManagement.csproj", "{C4F2D49E-9310-4DB4-B8F1-2F4E7F9126C9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{D3CAC557-B266-4337-A9F0-0F9F68F35960}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D3CAC557-B266-4337-A9F0-0F9F68F35960}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D3CAC557-B266-4337-A9F0-0F9F68F35960}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C4F2D49E-9310-4DB4-B8F1-2F4E7F9126C9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C4F2D49E-9310-4DB4-B8F1-2F4E7F9126C9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C4F2D49E-9310-4DB4-B8F1-2F4E7F9126C9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C4F2D49E-9310-4DB4-B8F1-2F4E7F9126C9}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
