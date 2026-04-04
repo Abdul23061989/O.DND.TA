@@ -12,3 +12,5 @@ TO BE DONE
 10. After user cancels an appointment, under actions column, ensure Re-Schedule button appears for that patient
 10. one last thing, if a patient is done with the appointment, Status column must be displayed as CONSULTED
 11. just like patients page, appotinments page should have same alignment of table and Export button
+12. change CPUID to CUPID at every place
+13. implement all above changes in UI and API
