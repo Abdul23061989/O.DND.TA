@@ -6,18 +6,16 @@
 
 <div class="page-card">
     <div class="page-header">
-        <div>
-            <div class="page-header-title-row">
-                <h2>Book Appointments</h2>
-                <a class="btn btn-secondary" href="@Url.Action("Index", "Appointments")">Back to Appointments</a>
-            </div>
-            <p>Schedule a new appointment for a patient with Dr. Zubaida Mubeen.</p>
+        <div class="page-header-title-row">
+            <h2>Book Appointment</h2>
+            <a class="btn btn-secondary" href="@Url.Action("Index", "Appointments")">Back to Appointments</a>
         </div>
+        <p>Schedule a new appointment for a patient.</p>
     </div>
 
-    @if (!string.IsNullOrEmpty(ViewBag.Message))
+    @if (!string.IsNullOrEmpty(ViewBag.Message as string))
     {
-        <div class="alert alert-success">@ViewBag.Message</div>
+        <div class="alert alert-success"><strong>✓</strong> @ViewBag.Message</div>
     }
 
     @if (ViewData.ModelState.ErrorCount > 0)
@@ -26,29 +24,27 @@
     }
 
     <form method="post" asp-action="Create">
-        <div class="form-group" style="position: relative;">
-            <label>Patient Search</label>
-            <input type="text" id="patientSearch" placeholder="Type name, CUPID, etc..." autocomplete="off" style="width: 100%; padding: 8px; box-sizing: border-box;" />
-            <div id="patientDropdown" style="display:none; position: absolute; max-height: 200px; overflow-y: auto; background: white; border: 1px solid #ccc; width: 100%; z-index: 1000;"></div>
-            
-            <input type="hidden" asp-for="PatientId" id="patientIdHidden" required />
-            
-            <label style="margin-top: 10px; display: block;">Patient Name</label>
-            <input type="text" id="patientNameDisplay" readonly style="width: 100%; padding: 8px; box-sizing: border-box; background: #eee;" />
+        <div class="form-group" style="position:relative;">
+            <label>Patient Search <span style="color:#ef476f;">*</span></label>
+            <input type="text" id="patientSearch" placeholder="Type name, CUPID or ID number..." autocomplete="off" />
+            <div id="patientDropdown" style="display:none;position:absolute;max-height:220px;overflow-y:auto;background:white;border:1px solid #d8dde8;border-radius:12px;width:100%;z-index:1000;box-shadow:0 8px 24px rgba(0,0,0,0.1);"></div>
+            <input type="hidden" asp-for="PatientId" id="patientIdHidden" />
+            <label style="margin-top:10px;">Patient Name</label>
+            <input type="text" id="patientNameDisplay" readonly style="background:#eef2f7;" />
         </div>
         <div class="form-row">
             <div class="form-group half-width">
-                <label asp-for="AppointmentDate">Appointment Date</label>
-                <input asp-for="AppointmentDate" type="date" min="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                <label asp-for="AppointmentDate">Appointment Date <span style="color:#ef476f;">*</span></label>
+                <input asp-for="AppointmentDate" type="date" data-fp-mode="future" required />
             </div>
             <div class="form-group half-width">
-                <label asp-for="AppointmentTime">Appointment Time</label>
-                <input asp-for="AppointmentTime" type="time" required />
+                <label asp-for="AppointmentTime">Appointment Time <span style="color:#ef476f;">*</span></label>
+                <input asp-for="AppointmentTime" type="time" required placeholder="Select time" />
             </div>
         </div>
         <div class="form-row">
             <div class="form-group half-width">
-                <label asp-for="TimeZone">Time Zone</label>
+                <label asp-for="TimeZone">Time Zone <span style="color:#ef476f;">*</span></label>
                 <select asp-for="TimeZone" required>
                     <option value="IST">IST</option>
                     <option value="UTC">UTC</option>
@@ -58,7 +54,7 @@
                 </select>
             </div>
             <div class="form-group half-width">
-                <label asp-for="DoctorName">Consultation Doctor</label>
+                <label asp-for="DoctorName">Consultation Doctor <span style="color:#ef476f;">*</span></label>
                 <select asp-for="DoctorName" required>
                     <option value="">Select Doctor</option>
                     @if (ViewBag.Doctors != null)
@@ -71,58 +67,48 @@
                 </select>
             </div>
         </div>
-        <button type="submit" class="btn btn-primary">Schedule</button>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-calendar-plus"></i> Schedule</button>
     </form>
 </div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        var patients = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.Patients));
-        var searchInput = document.getElementById('patientSearch');
-        var dropdown = document.getElementById('patientDropdown');
-        var idHidden = document.getElementById('patientIdHidden');
-        var nameDisplay = document.getElementById('patientNameDisplay');
+document.addEventListener('DOMContentLoaded', function () {
+    var patients = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.Patients));
+    var search = document.getElementById('patientSearch');
+    var dropdown = document.getElementById('patientDropdown');
+    var hidden = document.getElementById('patientIdHidden');
+    var nameDisplay = document.getElementById('patientNameDisplay');
 
-        searchInput.addEventListener('input', function() {
-            var val = this.value.toLowerCase();
-            dropdown.innerHTML = '';
-            if (!val) {
-                dropdown.style.display = 'none';
-                return;
-            }
-            
-            var matches = patients.filter(function(p) {
-                return (p.FirstName && p.FirstName.toLowerCase().includes(val)) ||
-                       (p.LastName && p.LastName.toLowerCase().includes(val)) ||
-                       (p.Id && p.Id.toLowerCase().includes(val)) ||
-                       (p.IdentificationNumber && p.IdentificationNumber.toLowerCase().includes(val));
-            });
-
-            if (matches.length > 0) {
-                matches.forEach(function(p) {
-                    var div = document.createElement('div');
-                    div.style.padding = '8px';
-                    div.style.borderBottom = '1px solid #eee';
-                    div.style.cursor = 'pointer';
-                    div.innerHTML = p.FirstName + ' ' + p.LastName + ' (CUPID: ' + p.Id + ')';
-                    div.addEventListener('click', function() {
-                        idHidden.value = p.Id;
-                        nameDisplay.value = p.FirstName + ' ' + p.LastName;
-                        searchInput.value = p.FirstName + ' ' + p.LastName;
-                        dropdown.style.display = 'none';
-                    });
-                    dropdown.appendChild(div);
+    search.addEventListener('input', function () {
+        var val = this.value.toLowerCase();
+        dropdown.innerHTML = '';
+        if (!val) { dropdown.style.display = 'none'; return; }
+        var matches = patients.filter(function (p) {
+            return ((p.FirstName || '') + ' ' + (p.LastName || '')).toLowerCase().includes(val) ||
+                   (p.Id || '').toLowerCase().includes(val) ||
+                   (p.IdentificationNumber || '').toLowerCase().includes(val);
+        });
+        if (matches.length) {
+            matches.forEach(function (p) {
+                var d = document.createElement('div');
+                d.style.cssText = 'padding:10px 14px;cursor:pointer;border-bottom:1px solid #f0f4f8;';
+                d.innerHTML = '<strong>' + p.FirstName + ' ' + p.LastName + '</strong> <span style="color:#6b7280;font-size:0.85rem;">(CUPID: ' + p.Id + ')</span>';
+                d.addEventListener('mouseenter', function () { this.style.background = '#f0f4ff'; });
+                d.addEventListener('mouseleave', function () { this.style.background = ''; });
+                d.addEventListener('click', function () {
+                    hidden.value = p.Id;
+                    nameDisplay.value = p.FirstName + ' ' + p.LastName;
+                    search.value = p.FirstName + ' ' + p.LastName;
+                    dropdown.style.display = 'none';
                 });
-                dropdown.style.display = 'block';
-            } else {
-                dropdown.style.display = 'none';
-            }
-        });
-
-        document.addEventListener('click', function(e) {
-            if (e.target !== searchInput && e.target !== dropdown) {
-                dropdown.style.display = 'none';
-            }
-        });
+                dropdown.appendChild(d);
+            });
+            dropdown.style.display = 'block';
+        } else { dropdown.style.display = 'none'; }
     });
+
+    document.addEventListener('click', function (e) {
+        if (e.target !== search) dropdown.style.display = 'none';
+    });
+});
 </script>

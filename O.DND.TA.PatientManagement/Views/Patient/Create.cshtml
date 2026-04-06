@@ -6,18 +6,16 @@
 
 <div class="page-card">
     <div class="page-header">
-        <div>
-            <div class="page-header-title-row">
-                <h2>Add Patient</h2>
-                <a class="btn btn-secondary" href="@Url.Action("Index", "Patients")">Back to Patients</a>
-            </div>
-            <p>Fill in patient details and submit to add the record.</p>
+        <div class="page-header-title-row">
+            <h2>Add Patient</h2>
+            <a class="btn btn-secondary" href="@Url.Action("Index", "Patients")">Back to Patients</a>
         </div>
+        <p>Fill in patient details and submit to add the record.</p>
     </div>
 
-    @if (!string.IsNullOrEmpty(ViewBag.Message))
+    @if (!string.IsNullOrEmpty(ViewBag.Message as string))
     {
-        <div class="alert alert-success">@ViewBag.Message</div>
+        <div class="alert alert-success"><strong>✓</strong> @ViewBag.Message</div>
     }
 
     @if (ViewData.ModelState.ErrorCount > 0)
@@ -25,66 +23,73 @@
         <div asp-validation-summary="ModelOnly" class="error-message"></div>
     }
 
-    <form method="post" asp-action="Create">
+    <form method="post" asp-action="Create" id="createPatientForm">
         <div class="form-row">
             <div class="form-group half-width">
-                <label asp-for="FirstName">First Name</label>
-                <input asp-for="FirstName" required />
+                <label asp-for="FirstName">First Name <span style="color:#ef476f;">*</span></label>
+                <input asp-for="FirstName" id="FirstName" placeholder="Enter first name" required />
+                <span asp-validation-for="FirstName" class="field-error"></span>
             </div>
             <div class="form-group half-width">
-                <label asp-for="LastName">Last Name</label>
-                <input asp-for="LastName" required />
+                <label asp-for="LastName">Last Name <span style="color:#ef476f;">*</span></label>
+                <input asp-for="LastName" id="LastName" placeholder="Enter last name" required />
+                <span asp-validation-for="LastName" class="field-error"></span>
             </div>
         </div>
         <div class="form-row">
             <div class="form-group half-width">
-                <label asp-for="IdType">ID Type</label>
+                <label asp-for="IdType">ID Type <span style="color:#ef476f;">*</span></label>
                 <select asp-for="IdType" id="IdType" required>
                     <option value="">Select ID Type</option>
                     <option value="Passport">Passport</option>
                     <option value="Aadhar">Aadhar</option>
                     <option value="PAN">PAN</option>
                 </select>
+                <span asp-validation-for="IdType" class="field-error"></span>
             </div>
             <div class="form-group half-width">
-                <label asp-for="IdentificationNumber">ID</label>
-                <input asp-for="IdentificationNumber" id="IdentificationNumber" required disabled />
+                <label asp-for="IdentificationNumber">ID <span style="color:#ef476f;">*</span></label>
+                <input asp-for="IdentificationNumber" id="IdentificationNumber" placeholder="Select ID Type first" required disabled />
+                <span asp-validation-for="IdentificationNumber" class="field-error"></span>
             </div>
         </div>
-            <div class="form-group half-width">
-                <label asp-for="DateOfBirth">Date of Birth</label>
-                <input asp-for="DateOfBirth" type="date" required id="dob" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
-            </div>
         <div class="form-row">
             <div class="form-group half-width">
-                <label>Age</label>
-                <input type="text" id="age" readonly />
+                <label asp-for="DateOfBirth">Date of Birth <span style="color:#ef476f;">*</span></label>
+                <input asp-for="DateOfBirth" type="date" data-fp-mode="dob" required id="dob" />
+                <span asp-validation-for="DateOfBirth" class="field-error"></span>
             </div>
             <div class="form-group half-width">
-                <label asp-for="Gender">Gender</label>
-                <select asp-for="Gender" required>
-                    <option value="">Select Gender</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                </select>
+                <label>Age</label>
+                <input type="text" id="age" readonly placeholder="Auto-calculated" />
             </div>
         </div>
-        
-        <h3 style="margin-top: 1.5rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Guardian Details</h3>
-        
+        <div class="form-group" style="max-width:50%;">
+            <label asp-for="Gender">Gender <span style="color:#ef476f;">*</span></label>
+            <select asp-for="Gender" required>
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+            <span asp-validation-for="Gender" class="field-error"></span>
+        </div>
+
+        <h3 style="margin-top:1.5rem;margin-bottom:1rem;color:var(--primary);border-bottom:2px solid #e2e8f0;padding-bottom:0.5rem;">
+            <i class="fas fa-user-friends"></i> Guardian Details
+        </h3>
         <div class="form-row">
             <div class="form-group half-width">
                 <label asp-for="ParentGuardianFirstName">Parent/Guardian First Name</label>
-                <input asp-for="ParentGuardianFirstName" />
+                <input asp-for="ParentGuardianFirstName" placeholder="Optional" />
             </div>
             <div class="form-group half-width">
                 <label asp-for="ParentGuardianLastName">Parent/Guardian Last Name</label>
-                <input asp-for="ParentGuardianLastName" />
+                <input asp-for="ParentGuardianLastName" placeholder="Optional" />
             </div>
         </div>
-        <div class="form-group">
-            <label asp-for="RelationshipWithPatient">Relationship with patient</label>
+        <div class="form-group" style="max-width:50%;">
+            <label asp-for="RelationshipWithPatient">Relationship with Patient</label>
             <select asp-for="RelationshipWithPatient">
                 <option value="">Select</option>
                 <option value="Parent">Parent</option>
@@ -93,74 +98,69 @@
                 <option value="Other">Other</option>
             </select>
         </div>
-        <button type="submit" class="btn btn-primary">Add Patient</button>
+
+        <button type="submit" class="btn btn-primary"><i class="fas fa-user-plus"></i> Add Patient</button>
     </form>
 </div>
 
 <script>
-    document.getElementById('dob').addEventListener('change', function() {
-        const dob = new Date(this.value);
-        const today = new Date();
-        let age = today.getFullYear() - dob.getFullYear();
-        const monthDiff = today.getMonth() - dob.getMonth();
-        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
-            age--;
-        }
-        document.getElementById('age').value = age;
-    });
+document.getElementById('dob').addEventListener('change', function () {
+    var dob = new Date(this.value);
+    if (isNaN(dob)) { document.getElementById('age').value = ''; return; }
+    var today = new Date();
+    var age = today.getFullYear() - dob.getFullYear();
+    if (today.getMonth() < dob.getMonth() || (today.getMonth() === dob.getMonth() && today.getDate() < dob.getDate())) age--;
+    document.getElementById('age').value = age;
+});
 
-    document.getElementById('IdType').addEventListener('change', function() {
-        const idInput = document.getElementById('IdentificationNumber');
-        if (this.value) {
-            idInput.disabled = false;
-        } else {
-            idInput.disabled = true;
-            idInput.value = '';
-        }
-        checkDuplicate();
-    });
-
-    // Real-Time Validation
-    function checkDuplicate() {
-        var fname = document.getElementById('FirstName').value.trim().toLowerCase();
-        var lname = document.getElementById('LastName').value.trim().toLowerCase();
-        var idNum = document.getElementById('IdentificationNumber').value.trim().toLowerCase();
-        var idType = document.getElementById('IdType').value.trim().toLowerCase();
-
-        if ((fname && lname) || (idNum && idType)) {
-            fetch('/api/patients')
-                .then(res => res.json())
-                .then(data => {
-                    var conflict = data.find(p => {
-                        var pFirstName = (p.firstName || p.FirstName || '').toLowerCase();
-                        var pLastName = (p.lastName || p.LastName || '').toLowerCase();
-                        var pIdNum = (p.identificationNumber || p.IdentificationNumber || '').toLowerCase();
-                        var pIdType = (p.idType || p.IdType || '').toLowerCase();
-                        
-                        return (fname && lname && pFirstName === fname && pLastName === lname) || 
-                               (idNum && idType && pIdNum === idNum && pIdType === idType);
-                    });
-
-                    var existingAlert = document.getElementById('duplicateAlert');
-                    if (conflict) {
-                        var cId = conflict.id || conflict.Id;
-                        if (!existingAlert) {
-                            existingAlert = document.createElement('div');
-                            existingAlert.id = 'duplicateAlert';
-                            existingAlert.className = 'error-message';
-                            existingAlert.style.marginTop = '10px';
-                            existingAlert.style.display = 'block';
-                            document.querySelector('form').prepend(existingAlert);
-                        }
-                        existingAlert.innerHTML = `[!] This patient already exists in the database and his CUPID is <strong>${cId}</strong>.`;
-                    } else if (existingAlert) {
-                        existingAlert.remove();
-                    }
-                });
-        }
+document.getElementById('IdType').addEventListener('change', function () {
+    var idInput = document.getElementById('IdentificationNumber');
+    if (this.value) {
+        idInput.disabled = false;
+        idInput.placeholder = 'Enter ' + this.value + ' number';
+    } else {
+        idInput.disabled = true;
+        idInput.value = '';
+        idInput.placeholder = 'Select ID Type first';
     }
+    checkDuplicate();
+});
 
-    document.getElementById('FirstName').addEventListener('blur', checkDuplicate);
-    document.getElementById('LastName').addEventListener('blur', checkDuplicate);
-    document.getElementById('IdentificationNumber').addEventListener('blur', checkDuplicate);
+function checkDuplicate() {
+    var fname = (document.getElementById('FirstName').value || '').trim().toLowerCase();
+    var lname = (document.getElementById('LastName').value || '').trim().toLowerCase();
+    var idNum = (document.getElementById('IdentificationNumber').value || '').trim().toLowerCase();
+    var idType = (document.getElementById('IdType').value || '').trim().toLowerCase();
+    if (!((fname && lname) || (idNum && idType))) return;
+
+    fetch('/api/patients')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            var conflict = data.find(function(p) {
+                var pFn = (p.firstName || p.FirstName || '').toLowerCase();
+                var pLn = (p.lastName || p.LastName || '').toLowerCase();
+                var pId = (p.identificationNumber || p.IdentificationNumber || '').toLowerCase();
+                var pIdT = (p.idType || p.IdType || '').toLowerCase();
+                return (fname && lname && pFn === fname && pLn === lname) ||
+                       (idNum && idType && pId === idNum && pIdT === idType);
+            });
+            var existing = document.getElementById('duplicateAlert');
+            if (conflict) {
+                var cId = conflict.id || conflict.Id;
+                if (!existing) {
+                    existing = document.createElement('div');
+                    existing.id = 'duplicateAlert';
+                    existing.className = 'error-message';
+                    document.querySelector('#createPatientForm').prepend(existing);
+                }
+                existing.textContent = 'This patient already exists in the database. CUPID: ' + cId;
+            } else if (existing) {
+                existing.remove();
+            }
+        });
+}
+
+document.getElementById('FirstName').addEventListener('blur', checkDuplicate);
+document.getElementById('LastName').addEventListener('blur', checkDuplicate);
+document.getElementById('IdentificationNumber').addEventListener('blur', checkDuplicate);
 </script>

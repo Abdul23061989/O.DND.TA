@@ -1,0 +1,35 @@
+@model O.DND.TA.PatientManagement.Shared.Models.Doctor
+
+@{
+    ViewData["Title"] = "Doctor Added";
+}
+
+<div class="page-card success-card">
+    <div class="page-header">
+        <div>
+            <h2>Doctor Submitted Successfully</h2>
+            <p>@ViewBag.Message</p>
+        </div>
+        <a class="btn btn-primary" href="@Url.Action("Index", "Doctors")">Back to Doctors</a>
+    </div>
+
+    <div class="summary-card">
+        <h3>Doctor Summary</h3>
+        <dl>
+            <dt>ID</dt>
+            <dd>@Model.Id</dd>
+            <dt>First Name</dt>
+            <dd>@Model.FirstName</dd>
+            <dt>Last Name</dt>
+            <dd>@Model.LastName</dd>
+            <dt>ID Type</dt>
+            <dd>@Model.IdType</dd>
+            <dt>Identification Number</dt>
+            <dd>@Model.IdentificationNumber</dd>
+            <dt>Date of Birth</dt>
+            <dd>@Model.DateOfBirth.ToString("dd MMM yyyy")</dd>
+            <dt>Gender</dt>
+            <dd>@Model.Gender</dd>
+        </dl>
+    </div>
+</div>

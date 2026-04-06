@@ -6,13 +6,11 @@
 
 <div class="page-card">
     <div class="page-header">
-        <div>
-            <div class="page-header-title-row">
-                <h2>Update Patient</h2>
-                <a class="btn btn-secondary" href="@Url.Action("Index", "Patients")">Back to Patients</a>
-            </div>
-            <p>Update patient details and submit to save the changes.</p>
+        <div class="page-header-title-row">
+            <h2>Update Patient</h2>
+            <a class="btn btn-secondary" href="@Url.Action("Index", "Patients")">Back to Patients</a>
         </div>
+        <p>Update patient details and submit to save the changes.</p>
     </div>
 
     @if (ViewData.ModelState.ErrorCount > 0)
@@ -24,17 +22,17 @@
         <input type="hidden" asp-for="Id" />
         <div class="form-row">
             <div class="form-group half-width">
-                <label asp-for="FirstName">First Name</label>
+                <label asp-for="FirstName">First Name <span style="color:#ef476f;">*</span></label>
                 <input asp-for="FirstName" required />
             </div>
             <div class="form-group half-width">
-                <label asp-for="LastName">Last Name</label>
+                <label asp-for="LastName">Last Name <span style="color:#ef476f;">*</span></label>
                 <input asp-for="LastName" required />
             </div>
         </div>
         <div class="form-row">
             <div class="form-group half-width">
-                <label asp-for="IdType">ID Type</label>
+                <label asp-for="IdType">ID Type <span style="color:#ef476f;">*</span></label>
                 <select asp-for="IdType" id="IdType" required>
                     <option value="">Select ID Type</option>
                     <option value="Passport">Passport</option>
@@ -43,33 +41,33 @@
                 </select>
             </div>
             <div class="form-group half-width">
-                <label asp-for="IdentificationNumber">ID</label>
+                <label asp-for="IdentificationNumber">ID <span style="color:#ef476f;">*</span></label>
                 <input asp-for="IdentificationNumber" id="IdentificationNumber" required />
             </div>
         </div>
         <div class="form-row">
             <div class="form-group half-width">
-                <label asp-for="DateOfBirth">Date of Birth</label>
-                <input asp-for="DateOfBirth" type="date" required id="dob" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                <label asp-for="DateOfBirth">Date of Birth <span style="color:#ef476f;">*</span></label>
+                <input asp-for="DateOfBirth" type="date" data-fp-mode="dob" required id="dob" />
             </div>
-        <div class="form-row">
             <div class="form-group half-width">
                 <label>Age</label>
                 <input type="text" id="age" readonly value="@Model.Age" />
             </div>
-            <div class="form-group half-width">
-                <label asp-for="Gender">Gender</label>
-                <select asp-for="Gender" required>
-                    <option value="">Select Gender</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                </select>
-            </div>
         </div>
-        
-        <h3 style="margin-top: 1.5rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Guardian Details</h3>
-        
+        <div class="form-group" style="max-width:50%;">
+            <label asp-for="Gender">Gender <span style="color:#ef476f;">*</span></label>
+            <select asp-for="Gender" required>
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <h3 style="margin-top:1.5rem;margin-bottom:1rem;color:var(--primary);border-bottom:2px solid #e2e8f0;padding-bottom:0.5rem;">
+            <i class="fas fa-user-friends"></i> Guardian Details
+        </h3>
         <div class="form-row">
             <div class="form-group half-width">
                 <label asp-for="ParentGuardianFirstName">Parent/Guardian First Name</label>
@@ -80,8 +78,8 @@
                 <input asp-for="ParentGuardianLastName" />
             </div>
         </div>
-        <div class="form-group">
-            <label asp-for="RelationshipWithPatient">Relationship with patient</label>
+        <div class="form-group" style="max-width:50%;">
+            <label asp-for="RelationshipWithPatient">Relationship with Patient</label>
             <select asp-for="RelationshipWithPatient">
                 <option value="">Select</option>
                 <option value="Parent">Parent</option>
@@ -90,63 +88,49 @@
                 <option value="Other">Other</option>
             </select>
         </div>
-        <button type="submit" class="btn btn-primary" id="updateBtn" disabled>Update</button>
+
+        <button type="submit" class="btn btn-primary" id="updateBtn" disabled><i class="fas fa-save"></i> Update</button>
     </form>
 </div>
 
 @section Scripts {
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var form = document.getElementById('updateForm');
-            var updateBtn = document.getElementById('updateBtn');
-            var inputs = Array.from(form.querySelectorAll('input, select'));
-            var initialValues = inputs.reduce(function (acc, input) {
-                acc[input.name] = input.value;
-                return acc;
-            }, {});
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('updateForm');
+    var updateBtn = document.getElementById('updateBtn');
+    var inputs = Array.from(form.querySelectorAll('input:not([type=hidden]), select'));
+    var initial = {};
+    inputs.forEach(function (i) { initial[i.name] = i.value; });
 
-            function checkChanged() {
-                var changed = inputs.some(function (input) {
-                    return input.value !== initialValues[input.name];
-                });
-                updateBtn.disabled = !changed;
-            }
+    function checkChanged() {
+        updateBtn.disabled = !inputs.some(function (i) { return i.value !== initial[i.name]; });
+    }
+    inputs.forEach(function (i) {
+        i.addEventListener('input', checkChanged);
+        i.addEventListener('change', checkChanged);
+    });
 
-            inputs.forEach(function (input) {
-                input.addEventListener('input', checkChanged);
-                input.addEventListener('change', checkChanged);
-            });
-
-            document.getElementById('dob').addEventListener('change', function() {
-                const dob = new Date(this.value);
-                const today = new Date();
-                let age = today.getFullYear() - dob.getFullYear();
-                const monthDiff = today.getMonth() - dob.getMonth();
-                if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
-                    age--;
-                }
+    var dobEl = document.getElementById('dob');
+    if (dobEl) {
+        dobEl.addEventListener('change', function () {
+            var dob = new Date(this.value);
+            if (!isNaN(dob)) {
+                var today = new Date();
+                var age = today.getFullYear() - dob.getFullYear();
+                if (today.getMonth() < dob.getMonth() || (today.getMonth() === dob.getMonth() && today.getDate() < dob.getDate())) age--;
                 document.getElementById('age').value = age;
-                checkChanged(); // Trigger check since age changed
-            });
-
+            }
             checkChanged();
-
-            document.getElementById('IdType').addEventListener('change', function() {
-                const idInput = document.getElementById('IdentificationNumber');
-                if (this.value) {
-                    idInput.disabled = false;
-                } else {
-                    idInput.disabled = true;
-                    idInput.value = '';
-                }
-                checkChanged();
-            });
-
-            form.addEventListener('submit', function (event) {
-                if (!confirm('Are you sure you want to update this patient record?')) {
-                    event.preventDefault();
-                }
-            });
         });
-    </script>
+    }
+
+    document.getElementById('IdType').addEventListener('change', checkChanged);
+
+    form.addEventListener('submit', function (e) {
+        if (!confirm('Are you sure you want to update this patient record?')) e.preventDefault();
+    });
+
+    checkChanged();
+});
+</script>
 }

@@ -2,59 +2,119 @@
 
 @{
     ViewData["Title"] = "Appointments";
+    var doctors = ViewBag.Doctors as IEnumerable<O.DND.TA.PatientManagement.Shared.Models.Doctor>;
+    var patients = ViewBag.Patients as IEnumerable<O.DND.TA.PatientManagement.Shared.Models.Patient>;
 }
-
-<div class="page-header">
-    <div>
-        <div class="page-header-title-row">
-            <h2>Appointments</h2>
-        </div>
-        <p>View upcoming appointment schedules sorted by the next appointment first.</p>
-    </div>
-</div>
 
 @if (TempData["Message"] != null)
 {
-    <div class="alert alert-success">@TempData["Message"]</div>
+    <div class="alert alert-success"><strong>✓</strong> @TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="error-message">@TempData["Error"]</div>
 }
 
 @if (Model != null && Model.Any())
 {
     <div class="page-action-row">
-        <a class="btn btn-primary" href="@Url.Action("Create", "Appointments")">Schedule an Appointment</a>
-        <a class="btn btn-secondary" href="@Url.Action("Export", "Appointments")">Export</a>
-        <input type="text" id="searchInput" placeholder="Search appointments..." style="margin-left: auto; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" />
+        <a class="btn btn-primary" href="@Url.Action("Create", "Appointments")"><i class="fas fa-calendar-plus"></i> Schedule</a>
+        <a class="btn btn-secondary" href="@Url.Action("Export", "Appointments")"><i class="fas fa-download"></i> Export</a>
+        <button type="button" class="btn btn-secondary" id="filterToggleBtn" onclick="toggleFilter()">
+            <i class="fas fa-filter"></i> Filters
+        </button>
+        <input type="text" id="searchInput" placeholder="Quick search..." />
     </div>
-    <div class="table-card wide-table" style="overflow-x: auto; width: 120%;">
-        <table class="patient-table" style="border-collapse: collapse; width: 100%;">
+
+    <div class="filter-panel" id="filterPanel" style="display:none;">
+        <div class="filter-row">
+            <div class="filter-group">
+                <label>Patient Name</label>
+                <input type="text" id="fPatientName" placeholder="Search by name..." oninput="applyFilters()" />
+            </div>
+            <div class="filter-group">
+                <label>ID Number</label>
+                <input type="text" id="fIdNumber" placeholder="Identification No..." oninput="applyFilters()" />
+            </div>
+            <div class="filter-group">
+                <label>Status</label>
+                <select id="fStatus" onchange="applyFilters()">
+                    <option value="">All</option>
+                    <option value="SCHEDULED">Scheduled</option>
+                    <option value="CANCELLED">Cancelled</option>
+                    <option value="CONSULTED">Consulted</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Doctor</label>
+                <select id="fDoctor" onchange="applyFilters()">
+                    <option value="">All Doctors</option>
+                    @if (doctors != null)
+                    {
+                        foreach (var doc in doctors)
+                        {
+                            <option value="@doc.FullName">@doc.FullName</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Date From</label>
+                <input type="date" id="fDateFrom" onchange="applyFilters()" />
+            </div>
+            <div class="filter-group">
+                <label>Date To</label>
+                <input type="date" id="fDateTo" onchange="applyFilters()" />
+            </div>
+        </div>
+        <div class="filter-actions">
+            <button class="btn-filter-clear" onclick="clearFilters()"><i class="fas fa-times"></i> Clear Filters</button>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="pagination-bar">
+            <div class="page-size-row">
+                Show <select id="pageSizeSelect"><option value="25" selected>25</option><option value="50">50</option><option value="100">100</option></select> per page
+            </div>
+            <div class="pagination-controls" id="paginationControls"></div>
+            <span class="table-info" id="tableInfo"></span>
+        </div>
+        <table class="patient-table">
             <thead>
                 <tr>
                     <th>First Name</th>
                     <th>Last Name</th>
-                    <th>Visit Date and Time</th>
+                    <th>Visit Date &amp; Time</th>
                     <th>Consultation Doctor</th>
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody id="apptTableBody">
             @foreach (var appointment in Model)
             {
                 var isConsulted = appointment.Status == "SCHEDULED" && appointment.AppointmentDateTime <= DateTime.Now;
                 var displayStatus = isConsulted ? "CONSULTED" : appointment.Status;
-                
-                var patientList = ViewBag.Patients as IEnumerable<O.DND.TA.PatientManagement.Shared.Models.Patient>;
-                var patient = patientList?.FirstOrDefault(p => p.Id == appointment.PatientId);
-                var passportId = patient?.PassportId ?? "";
+                var pt = patients?.FirstOrDefault(p => p.Id == appointment.PatientId);
+                var idNum = pt?.IdentificationNumber ?? "";
+                var aptDate = appointment.AppointmentDateTime.ToString("yyyy-MM-dd");
 
-                <tr data-passport="@passportId">
+                <tr data-patient-name="@appointment.PatientFirstName @appointment.PatientLastName"
+                    data-id="@idNum"
+                    data-status="@displayStatus"
+                    data-doctor="@appointment.DoctorName"
+                    data-date="@aptDate"
+                    data-search="@appointment.PatientFirstName @appointment.PatientLastName @appointment.DoctorName @idNum @displayStatus">
                     <td>@appointment.PatientFirstName</td>
                     <td>@appointment.PatientLastName</td>
                     <td>@appointment.AppointmentDateAndTime</td>
                     <td>@appointment.DoctorName</td>
-                    <td>@displayStatus</td>
                     <td>
-                        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+                        <span class="status-badge status-@displayStatus.ToLower()">@displayStatus</span>
+                    </td>
+                    <td>
+                        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
                             @if (appointment.Status == "CANCELLED")
                             {
                                 <a class="btn btn-secondary" href="@Url.Action("Edit", "Appointments", new { id = appointment.Id })">Re-Schedule</a>
@@ -62,7 +122,9 @@
                             else if (!isConsulted)
                             {
                                 <a class="btn btn-secondary" href="@Url.Action("Edit", "Appointments", new { id = appointment.Id })">Edit</a>
-                                <form method="post" asp-action="Delete" asp-controller="Appointments" asp-route-id="@appointment.Id" onsubmit="return confirm('Are you sure you want to cancel this appointment?');" style="display:inline; margin:0; padding:0;">
+                                <form method="post" asp-action="Delete" asp-controller="Appointments" asp-route-id="@appointment.Id"
+                                      onsubmit="return confirm('Cancel this appointment?');"
+                                      style="display:inline; margin:0; padding:0;">
                                     <button type="submit" class="btn btn-remove">Cancel</button>
                                 </form>
                             }
@@ -73,38 +135,117 @@
             </tbody>
         </table>
     </div>
-
-    @section Scripts {
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const searchInput = document.getElementById('searchInput');
-                const table = document.querySelector('.patient-table');
-                const rows = Array.from(table.querySelectorAll('tbody tr'));
-
-                searchInput.addEventListener('input', function() {
-                    const query = this.value.toLowerCase();
-                    rows.forEach(row => {
-                        const cells = Array.from(row.querySelectorAll('td'));
-                        const passport = row.getAttribute('data-passport') || '';
-                        
-                        const searchText = (
-                            cells[0].textContent + ' ' + 
-                            cells[1].textContent + ' ' + 
-                            cells[2].textContent + ' ' + 
-                            cells[3].textContent + ' ' + 
-                            passport
-                        ).toLowerCase();
-                        
-                        row.style.display = searchText.includes(query) ? '' : 'none';
-                    });
-                });
-            });
-        </script>
-    }
 }
 else
 {
-    <div class="empty-state">
-        <p>No appointments have been scheduled yet. Click Schedule an Appointment to book one.</p>
+    <div class="page-action-row">
+        <a class="btn btn-primary" href="@Url.Action("Create", "Appointments")"><i class="fas fa-calendar-plus"></i> Schedule</a>
     </div>
+    <div class="empty-state"><p>No appointments have been scheduled yet. Click <strong>Schedule</strong> to book one.</p></div>
+}
+
+@section Scripts {
+<script>
+function toggleFilter() {
+    var panel = document.getElementById('filterPanel');
+    panel.style.display = (panel.style.display === 'none' || !panel.style.display) ? 'block' : 'none';
+}
+
+var allRows = Array.from(document.querySelectorAll('#apptTableBody tr'));
+var filteredRows = allRows.slice();
+var currentPage = 1;
+var pageSize = 25;
+
+function applyFilters() {
+    var name = (document.getElementById('fPatientName').value || '').toLowerCase();
+    var idNum = (document.getElementById('fIdNumber').value || '').toLowerCase();
+    var status = (document.getElementById('fStatus').value || '').toLowerCase();
+    var doctor = (document.getElementById('fDoctor').value || '').toLowerCase();
+    var dateFrom = document.getElementById('fDateFrom').value;
+    var dateTo = document.getElementById('fDateTo').value;
+    var quick = (document.getElementById('searchInput').value || '').toLowerCase();
+
+    filteredRows = allRows.filter(function (r) {
+        var rName = (r.getAttribute('data-patient-name') || '').toLowerCase();
+        var rId = (r.getAttribute('data-id') || '').toLowerCase();
+        var rStatus = (r.getAttribute('data-status') || '').toLowerCase();
+        var rDoctor = (r.getAttribute('data-doctor') || '').toLowerCase();
+        var rDate = r.getAttribute('data-date') || '';
+        var rSearch = (r.getAttribute('data-search') || '').toLowerCase();
+
+        if (name && !rName.includes(name)) return false;
+        if (idNum && !rId.includes(idNum)) return false;
+        if (status && rStatus !== status) return false;
+        if (doctor && rDoctor !== doctor) return false;
+        if (dateFrom && rDate < dateFrom) return false;
+        if (dateTo && rDate > dateTo) return false;
+        if (quick && !rSearch.includes(quick)) return false;
+        return true;
+    });
+
+    allRows.forEach(function (r) { r.style.display = 'none'; });
+    currentPage = 1;
+    renderPage();
+}
+
+function clearFilters() {
+    ['fPatientName','fIdNumber','fStatus','fDoctor','fDateFrom','fDateTo','searchInput'].forEach(function(id){
+        var el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    applyFilters();
+}
+
+function renderPage() {
+    var total = filteredRows.length;
+    var totalPages = Math.max(1, Math.ceil(total / pageSize));
+    if (currentPage > totalPages) currentPage = totalPages;
+    var start = (currentPage - 1) * pageSize;
+    filteredRows.forEach(function (r, i) {
+        r.style.display = (i >= start && i < start + pageSize) ? '' : 'none';
+    });
+    var info = document.getElementById('tableInfo');
+    if (info) info.textContent = 'Showing ' + Math.min(start + 1, total) + '–' + Math.min(start + pageSize, total) + ' of ' + total;
+    renderControls(totalPages);
+}
+
+function renderControls(totalPages) {
+    var controls = document.getElementById('paginationControls');
+    if (!controls) return;
+    controls.innerHTML = '';
+    if (totalPages <= 1) return;
+    var back = mkBtn('Back', currentPage === 1);
+    back.onclick = function () { if (currentPage > 1) { currentPage--; renderPage(); } };
+    controls.appendChild(back);
+    for (var i = 1; i <= totalPages; i++) {
+        (function (p) {
+            var b = mkBtn(String(p), false, p === currentPage);
+            b.onclick = function () { currentPage = p; renderPage(); };
+            controls.appendChild(b);
+        })(i);
+    }
+    var next = mkBtn('Next', currentPage === totalPages);
+    next.onclick = function () { if (currentPage < totalPages) { currentPage++; renderPage(); } };
+    controls.appendChild(next);
+}
+
+function mkBtn(text, disabled, active) {
+    var b = document.createElement('button');
+    b.textContent = text; b.className = 'page-btn';
+    if (active) b.classList.add('active');
+    if (disabled) { b.disabled = true; b.classList.add('disabled'); }
+    return b;
+}
+
+var pageSizeSelect = document.getElementById('pageSizeSelect');
+if (pageSizeSelect) {
+    pageSizeSelect.addEventListener('change', function () { pageSize = parseInt(this.value); currentPage = 1; renderPage(); });
+}
+
+var quickSearch = document.getElementById('searchInput');
+if (quickSearch) quickSearch.addEventListener('input', applyFilters);
+
+filteredRows = allRows.slice();
+renderPage();
+</script>
 }

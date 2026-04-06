@@ -10,20 +10,18 @@
     <link rel="stylesheet" href="/css/site.css" />
 </head>
 <body class="app-body">
+    @{
+        var loggedInUser = HttpContextAccessor.HttpContext?.Session.GetString("User");
+        var ctrl = ViewContext.RouteData.Values["controller"]?.ToString()?.ToLower() ?? "";
+        bool isPatientArea = ctrl == "patient" || ctrl == "patients";
+    }
     <header class="app-header">
         <div class="header-left">
-            <button id="sidebarToggle" class="sidebar-toggle-btn"><i class="fas fa-bars"></i></button>
             <div class="brand">
                 <span class="brand-title">OralCare360 Management System</span>
             </div>
-            <div class="top-clock" id="liveClock" style="margin-left: 20px; font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem;">
-                <!-- Clock injected here -->
-            </div>
         </div>
         <div class="header-right">
-            @{
-                var loggedInUser = HttpContextAccessor.HttpContext?.Session.GetString("User");
-            }
             @if (!string.IsNullOrEmpty(loggedInUser))
             {
                 <span class="user-badge">Logged in as <strong>@loggedInUser</strong></span>
@@ -38,55 +36,132 @@
         {
             <aside class="app-sidebar" id="appSidebar">
                 <nav class="sidebar-nav">
-                    <a href="/"><i class="fas fa-home"></i> <span>Dashboard</span></a>
-                    <a href="/Patients"><i class="fas fa-users"></i> <span>Patients</span></a>
-                    <a href="/Appointments"><i class="fas fa-calendar-check"></i> <span>Appointments</span></a>
+                    <a href="/" class="@(ctrl == "home" ? "active" : "")"><i class="fas fa-home"></i> <span>Dashboard</span></a>
+                    <a href="/Patients" class="@(isPatientArea ? "active" : "")"><i class="fas fa-users"></i> <span>Patients</span></a>
+                    <a href="/Appointments" class="@(ctrl == "appointments" ? "active" : "")"><i class="fas fa-calendar-check"></i> <span>Appointments</span></a>
+                    <a href="/Doctors" class="@(ctrl == "doctors" ? "active" : "")"><i class="fas fa-user-md"></i> <span>Doctors</span></a>
                     <div class="sidebar-divider"></div>
                     <a href="#"><i class="fas fa-pills"></i> <span>Pharmacy Portal</span></a>
-                    <a href="#"><i class="fas fa-chart-line"></i> <span>Reports</span></a>
+                    <a href="#"><i class="fas fa-chart-line"></i> <span>Reports Portal</span></a>
                     <a href="#"><i class="fas fa-file-invoice-dollar"></i> <span>Billing Portal</span></a>
                 </nav>
+                <div class="sidebar-bottom">
+                    <a class="sidebar-nav-logout" href="/Login/Logout" onclick="return confirm('Are you sure you want to logout?');" style="display:flex; align-items:center; gap:0.5rem; padding:0.6rem 1.25rem; color:#f87171; text-decoration:none; font-size:0.9rem; font-weight:600; border-radius:10px; transition:background 0.2s; margin-bottom:4px;">
+                        <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                    </a>
+                    <div class="sidebar-clock" id="sidebarClock"></div>
+                    <button id="sidebarToggle" class="sidebar-toggle-btn">
+                        <i class="fas fa-chevron-left" id="toggleIcon"></i>
+                        <span class="toggle-label">Collapse</span>
+                    </button>
+                </div>
             </aside>
         }
-        
         <main role="main" class="container app-main">
-        @RenderBody()
+            @RenderBody()
         </main>
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            // Live Clock in IST
-            var clockEl = document.getElementById("liveClock");
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // ── Sidebar Toggle ──────────────────────────────────────────
+            var sidebar = document.getElementById("appSidebar");
+            var toggleBtn = document.getElementById("sidebarToggle");
+            var toggleIcon = document.getElementById("toggleIcon");
+            var toggleLabel = document.querySelector(".toggle-label");
+            if (toggleBtn && sidebar) {
+                toggleBtn.addEventListener('click', function () {
+                    sidebar.classList.toggle('collapsed');
+                    var collapsed = sidebar.classList.contains('collapsed');
+                    if (toggleIcon) toggleIcon.className = collapsed ? 'fas fa-chevron-right' : 'fas fa-chevron-left';
+                    if (toggleLabel) toggleLabel.style.display = collapsed ? 'none' : '';
+                });
+            }
+
+            // ── Live Clock (IST) in sidebar ────────────────────────────
+            var clockEl = document.getElementById("sidebarClock");
             function updateClock() {
                 if (!clockEl) return;
                 var now = new Date();
-                var options = { timeZone: 'Asia/Kolkata', weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
-                var str = now.toLocaleString('en-US', options);
-                clockEl.innerHTML = '<i class="far fa-clock"></i> ' + str + ' (IST)';
+                var t = now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+                var d = now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+                clockEl.innerHTML = '<i class="far fa-clock" style="margin-right:4px;"></i><em>' + t + '</em><br><em>' + d + ' (IST)</em>';
             }
             setInterval(updateClock, 1000);
             updateClock();
 
-            // Setup Flatpickr on standard date inputs
-            flatpickr("input[type='date']", {
-                dateFormat: "Y-m-d"
-            });
-            flatpickr("input[type='time']", {
-                enableTime: true,
-                noCalendar: true,
-                dateFormat: "H:i",
-                time_24hr: false
+            // ── Auto-dismiss alerts (15s) + X button ──────────────────
+            function dismissEl(el) {
+                if (!el || el._gone) return;
+                el._gone = true;
+                el.style.transition = 'opacity 0.5s ease';
+                el.style.opacity = '0';
+                setTimeout(function () { if (el.parentNode) el.style.display = 'none'; }, 500);
+            }
+            function setupAlert(el) {
+                if (!el || el._init || (el.classList.contains('error-message') && !el.textContent.trim())) return;
+                el._init = true;
+                var x = document.createElement('button');
+                x.innerHTML = '&times;'; x.className = 'alert-dismiss-btn';
+                x.addEventListener('click', function () { dismissEl(el); });
+                el.appendChild(x);
+                setTimeout(function () { dismissEl(el); }, 15000);
+            }
+            document.querySelectorAll('.alert-success, .alert-error, .error-message').forEach(setupAlert);
+
+            // ── Flatpickr year-dropdown helper ─────────────────────────
+            var curYear = new Date().getFullYear();
+            function addYearSelect(fp, minY, maxY) {
+                var container = fp.calendarContainer;
+                if (!container || container.querySelector('.fp-year-select')) return;
+                var yInput = container.querySelector('.numInput.cur-year');
+                if (!yInput) return;
+                var sel = document.createElement('select');
+                sel.className = 'fp-year-select';
+                for (var y = maxY; y >= minY; y--) {
+                    var o = document.createElement('option');
+                    o.value = y; o.textContent = y;
+                    if (y === fp.currentYear) o.selected = true;
+                    sel.appendChild(o);
+                }
+                sel.addEventListener('change', function () { fp.changeYear(parseInt(this.value)); });
+                yInput.style.display = 'none';
+                yInput.parentNode.insertBefore(sel, yInput.nextSibling);
+                fp._yrSel = sel;
+            }
+            function syncYear(fp) { if (fp._yrSel) fp._yrSel.value = fp.currentYear; }
+
+            // DOB pickers (past only)
+            document.querySelectorAll("[data-fp-mode='dob']").forEach(function (el) {
+                flatpickr(el, {
+                    dateFormat: "Y-m-d", maxDate: "today",
+                    onReady: function (d, s, fp) { addYearSelect(fp, 1920, curYear); },
+                    onOpen:  function (d, s, fp) { addYearSelect(fp, 1920, curYear); },
+                    onYearChange: function (d, s, fp) { syncYear(fp); }
+                });
             });
 
-            // Sidebar Toggle
-            var toggleBtn = document.getElementById("sidebarToggle");
-            var sidebar = document.getElementById("appSidebar");
-            if (toggleBtn && sidebar) {
-                toggleBtn.addEventListener('click', function() {
-                    sidebar.classList.toggle('collapsed');
+            // Future date pickers (appointment dates)
+            document.querySelectorAll("[data-fp-mode='future']").forEach(function (el) {
+                flatpickr(el, {
+                    dateFormat: "Y-m-d", minDate: "today",
+                    onReady: function (d, s, fp) { addYearSelect(fp, curYear, curYear + 10); },
+                    onOpen:  function (d, s, fp) { addYearSelect(fp, curYear, curYear + 10); },
+                    onYearChange: function (d, s, fp) { syncYear(fp); }
                 });
-            }
+            });
+
+            // Time pickers (12-hr AM/PM, 24hr output for binding)
+            document.querySelectorAll("input[type='time']").forEach(function (el) {
+                flatpickr(el, {
+                    enableTime: true, noCalendar: true,
+                    dateFormat: "H:i",
+                    time_24hr: false,
+                    minuteIncrement: 5
+                });
+            });
         });
     </script>
     @RenderSection("Scripts", required: false)

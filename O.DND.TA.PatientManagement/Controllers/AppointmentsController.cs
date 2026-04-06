@@ -8,14 +8,16 @@ public class AppointmentsController : Controller
 {
     private readonly PatientRepository _patientRepository;
     private readonly AppointmentRepository _appointmentRepository;
+    private readonly DoctorRepository _doctorRepository;
 
-    public AppointmentsController(PatientRepository patientRepository, AppointmentRepository appointmentRepository)
+    public AppointmentsController(PatientRepository patientRepository, AppointmentRepository appointmentRepository, DoctorRepository doctorRepository)
     {
         _patientRepository = patientRepository;
         _appointmentRepository = appointmentRepository;
+        _doctorRepository = doctorRepository;
     }
 
-    public IActionResult Index(string filterOptions = null)
+    public IActionResult Index(string? filterOptions = null)
     {
         var appointments = _appointmentRepository.GetAll()
             .OrderBy(a => a.AppointmentDateTime)
@@ -27,6 +29,7 @@ public class AppointmentsController : Controller
         }
 
         ViewBag.Patients = _patientRepository.GetAll().ToList();
+        ViewBag.Doctors = _doctorRepository.GetAll().ToList();
         return View(appointments);
     }
 
@@ -34,6 +37,7 @@ public class AppointmentsController : Controller
     public IActionResult Create()
     {
         ViewBag.Patients = _patientRepository.GetAll().ToList();
+        ViewBag.Doctors = _doctorRepository.GetAll().ToList();
         return View(new AppointmentBookingModel());
     }
 
@@ -41,37 +45,29 @@ public class AppointmentsController : Controller
     public IActionResult Create(AppointmentBookingModel model)
     {
         ViewBag.Patients = _patientRepository.GetAll().ToList();
+        ViewBag.Doctors = _doctorRepository.GetAll().ToList();
 
         if (string.IsNullOrWhiteSpace(model.PatientId))
-        {
             ModelState.AddModelError("PatientId", "Please select a patient.");
-        }
 
         if (model.AppointmentDate == default)
-        {
             ModelState.AddModelError("AppointmentDate", "Please select a date.");
-        }
 
         if (model.AppointmentTime == default)
-        {
             ModelState.AddModelError("AppointmentTime", "Please select a time.");
-        }
 
         if (string.IsNullOrWhiteSpace(model.TimeZone))
-        {
             ModelState.AddModelError("TimeZone", "Please select a time zone.");
-        }
+
+        if (string.IsNullOrWhiteSpace(model.DoctorName))
+            ModelState.AddModelError("DoctorName", "Please select a doctor.");
 
         var patient = _patientRepository.GetById(model.PatientId);
         if (patient is null)
-        {
             ModelState.AddModelError("PatientId", "Selected patient was not found.");
-        }
 
         if (!ModelState.IsValid)
-        {
             return View(model);
-        }
 
         var appointmentDateTime = model.AppointmentDate.ToDateTime(model.AppointmentTime);
         if (appointmentDateTime < DateTime.Now)
@@ -84,6 +80,7 @@ public class AppointmentsController : Controller
             ModelState.AddModelError(string.Empty, "An appointment at the same date and time already exists.");
             return View(model);
         }
+
         var appointment = new Appointment
         {
             PatientId = patient!.Id,
@@ -96,7 +93,7 @@ public class AppointmentsController : Controller
 
         _appointmentRepository.Add(appointment);
 
-        ViewBag.Message = $"Appointment is scheduled for patient {patient.FirstName} {patient.LastName} with doctor Dr.Zubaida Mubeen on {appointment.AppointmentDateTime:yyyy-MM-dd HH:mm} {appointment.TimeZone}";
+        ViewBag.Message = $"Appointment scheduled for {patient.FirstName} {patient.LastName} with {appointment.DoctorName} on {appointment.AppointmentDateTime:dd MMM yyyy hh:mm tt} {appointment.TimeZone}";
         ModelState.Clear();
         return View(new AppointmentBookingModel());
     }
@@ -109,7 +106,7 @@ public class AppointmentsController : Controller
         {
             appointment.Status = "CANCELLED";
             _appointmentRepository.Update(appointment);
-            TempData["Message"] = "Appointment canceled successfully.";
+            TempData["Message"] = "Appointment cancelled successfully.";
         }
         return RedirectToAction(nameof(Index));
     }
@@ -121,6 +118,7 @@ public class AppointmentsController : Controller
         if (appointment == null) return NotFound();
 
         ViewBag.Patients = _patientRepository.GetAll().ToList();
+        ViewBag.Doctors = _doctorRepository.GetAll().ToList();
         var model = new AppointmentBookingModel
         {
             PatientId = appointment.PatientId,
@@ -138,8 +136,12 @@ public class AppointmentsController : Controller
     public IActionResult Edit(string id, AppointmentBookingModel model)
     {
         ViewBag.Patients = _patientRepository.GetAll().ToList();
+        ViewBag.Doctors = _doctorRepository.GetAll().ToList();
         ViewBag.AppointmentId = id;
-        
+
+        if (string.IsNullOrWhiteSpace(model.DoctorName))
+            ModelState.AddModelError("DoctorName", "Please select a doctor.");
+
         if (!ModelState.IsValid) return View(model);
 
         var appointmentDateTime = model.AppointmentDate.ToDateTime(model.AppointmentTime);
@@ -166,10 +168,10 @@ public class AppointmentsController : Controller
         appointment.PatientLastName = patient.LastName;
         appointment.AppointmentDateTime = appointmentDateTime;
         appointment.TimeZone = model.TimeZone;
-        appointment.Status = "SCHEDULED"; // Reset to scheduled if they reschedule
+        appointment.DoctorName = model.DoctorName;
+        appointment.Status = "SCHEDULED";
 
         _appointmentRepository.Update(appointment);
-
         TempData["Message"] = "Appointment updated successfully.";
         return RedirectToAction(nameof(Index));
     }
