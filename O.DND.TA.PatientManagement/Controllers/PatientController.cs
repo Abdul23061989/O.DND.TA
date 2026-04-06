@@ -7,11 +7,13 @@ namespace O.DND.TA.PatientManagement.Controllers;
 public class PatientController : Controller
 {
     private readonly PatientApiClient _apiClient;
+    private readonly AppointmentRepository _appointmentRepository;
     private readonly ILogger<PatientController> _logger;
 
-    public PatientController(PatientApiClient apiClient, ILogger<PatientController> logger)
+    public PatientController(PatientApiClient apiClient, AppointmentRepository appointmentRepository, ILogger<PatientController> logger)
     {
         _apiClient = apiClient;
+        _appointmentRepository = appointmentRepository;
         _logger = logger;
     }
 
@@ -33,8 +35,12 @@ public class PatientController : Controller
     {
         patient.FirstName = patient.FirstName?.Trim() ?? string.Empty;
         patient.LastName = patient.LastName?.Trim() ?? string.Empty;
-        patient.PassportId = patient.PassportId?.Trim() ?? string.Empty;
+        patient.IdType = patient.IdType?.Trim() ?? string.Empty;
+        patient.IdentificationNumber = patient.IdentificationNumber?.Trim() ?? string.Empty;
         patient.Gender = patient.Gender?.Trim() ?? string.Empty;
+        patient.ParentGuardianFirstName = patient.ParentGuardianFirstName?.Trim() ?? string.Empty;
+        patient.ParentGuardianLastName = patient.ParentGuardianLastName?.Trim() ?? string.Empty;
+        patient.RelationshipWithPatient = patient.RelationshipWithPatient?.Trim() ?? string.Empty;
 
         _logger.LogInformation($"[PATIENT] Creating new patient - FirstName: {patient.FirstName}, LastName: {patient.LastName}, DateOfBirth: {patient.DateOfBirth}, Gender: {patient.Gender}");
 
@@ -46,9 +52,13 @@ public class PatientController : Controller
         {
             ModelState.AddModelError("LastName", "Last Name is required.");
         }
-        if (string.IsNullOrWhiteSpace(patient.PassportId))
+        if (string.IsNullOrWhiteSpace(patient.IdType))
         {
-            ModelState.AddModelError("PassportId", "ID (Passport) is required.");
+            ModelState.AddModelError("IdType", "ID Type is required.");
+        }
+        if (string.IsNullOrWhiteSpace(patient.IdentificationNumber))
+        {
+            ModelState.AddModelError("IdentificationNumber", "ID is required.");
         }
         if (patient.DateOfBirth == default(DateOnly) || patient.DateOfBirth > DateOnly.FromDateTime(DateTime.Now))
         {
@@ -61,12 +71,14 @@ public class PatientController : Controller
 
         var existingPatients = await _apiClient.GetAllAsync();
         if (existingPatients.Any(p =>
-            p.FirstName.Trim().ToLowerInvariant() == patient.FirstName.Trim().ToLowerInvariant() &&
-            p.LastName.Trim().ToLowerInvariant() == patient.LastName.Trim().ToLowerInvariant() &&
-            p.DateOfBirth == patient.DateOfBirth &&
-            p.Gender.Trim().ToLowerInvariant() == patient.Gender.Trim().ToLowerInvariant()))
+            (p.FirstName.Trim().ToLowerInvariant() == patient.FirstName.Trim().ToLowerInvariant() &&
+             p.LastName.Trim().ToLowerInvariant() == patient.LastName.Trim().ToLowerInvariant() &&
+             p.DateOfBirth == patient.DateOfBirth &&
+             p.Gender.Trim().ToLowerInvariant() == patient.Gender.Trim().ToLowerInvariant()) ||
+            (p.IdType.Trim().ToLowerInvariant() == patient.IdType.Trim().ToLowerInvariant() && 
+             p.IdentificationNumber.Trim().ToLowerInvariant() == patient.IdentificationNumber.Trim().ToLowerInvariant())))
         {
-            ModelState.AddModelError(string.Empty, "A patient with the same details already exists.");
+            ModelState.AddModelError(string.Empty, "A patient with the same details or ID already exists.");
         }
 
         if (!ModelState.IsValid)
@@ -77,7 +89,7 @@ public class PatientController : Controller
 
         var createdPatient = await _apiClient.CreateAsync(patient);
         _logger.LogInformation($"[PATIENT] Patient created successfully with ID: {createdPatient.Id}");
-        ViewBag.Message = $"Patient submitted successfully. Assigned CPUID: {createdPatient.Id}.";
+        ViewBag.Message = $"Patient submitted successfully. Assigned CUPID: {createdPatient.Id}.";
         ModelState.Clear();
         return View(new Patient());
     }
@@ -100,8 +112,12 @@ public class PatientController : Controller
     {
         patient.FirstName = patient.FirstName?.Trim() ?? string.Empty;
         patient.LastName = patient.LastName?.Trim() ?? string.Empty;
-        patient.PassportId = patient.PassportId?.Trim() ?? string.Empty;
+        patient.IdType = patient.IdType?.Trim() ?? string.Empty;
+        patient.IdentificationNumber = patient.IdentificationNumber?.Trim() ?? string.Empty;
         patient.Gender = patient.Gender?.Trim() ?? string.Empty;
+        patient.ParentGuardianFirstName = patient.ParentGuardianFirstName?.Trim() ?? string.Empty;
+        patient.ParentGuardianLastName = patient.ParentGuardianLastName?.Trim() ?? string.Empty;
+        patient.RelationshipWithPatient = patient.RelationshipWithPatient?.Trim() ?? string.Empty;
 
         _logger.LogInformation($"[PATIENT] Updating patient ID: {patient.Id} - FirstName: {patient.FirstName}, LastName: {patient.LastName}");
 
@@ -113,9 +129,13 @@ public class PatientController : Controller
         {
             ModelState.AddModelError("LastName", "Last Name is required.");
         }
-        if (string.IsNullOrWhiteSpace(patient.PassportId))
+        if (string.IsNullOrWhiteSpace(patient.IdType))
         {
-            ModelState.AddModelError("PassportId", "ID (Passport) is required.");
+            ModelState.AddModelError("IdType", "ID Type is required.");
+        }
+        if (string.IsNullOrWhiteSpace(patient.IdentificationNumber))
+        {
+            ModelState.AddModelError("IdentificationNumber", "ID is required.");
         }
         if (patient.DateOfBirth == default(DateOnly) || patient.DateOfBirth > DateOnly.FromDateTime(DateTime.Now))
         {
@@ -129,12 +149,14 @@ public class PatientController : Controller
         var existingPatients = await _apiClient.GetAllAsync();
         if (existingPatients.Any(p =>
             p.Id != patient.Id &&
-            p.FirstName.Trim().ToLowerInvariant() == patient.FirstName.Trim().ToLowerInvariant() &&
-            p.LastName.Trim().ToLowerInvariant() == patient.LastName.Trim().ToLowerInvariant() &&
-            p.DateOfBirth == patient.DateOfBirth &&
-            p.Gender.Trim().ToLowerInvariant() == patient.Gender.Trim().ToLowerInvariant()))
+            ((p.FirstName.Trim().ToLowerInvariant() == patient.FirstName.Trim().ToLowerInvariant() &&
+              p.LastName.Trim().ToLowerInvariant() == patient.LastName.Trim().ToLowerInvariant() &&
+              p.DateOfBirth == patient.DateOfBirth &&
+              p.Gender.Trim().ToLowerInvariant() == patient.Gender.Trim().ToLowerInvariant()) ||
+             (p.IdType.Trim().ToLowerInvariant() == patient.IdType.Trim().ToLowerInvariant() && 
+              p.IdentificationNumber.Trim().ToLowerInvariant() == patient.IdentificationNumber.Trim().ToLowerInvariant()))))
         {
-            ModelState.AddModelError(string.Empty, "A patient with the same details already exists.");
+            ModelState.AddModelError(string.Empty, "A patient with the same details or ID already exists.");
         }
 
         if (!ModelState.IsValid)
@@ -159,6 +181,13 @@ public class PatientController : Controller
             _logger.LogWarning($"[PATIENT] Patient not found for deletion ID: {id}");
             TempData["Error"] = $"Patient with ID {id} was not found.";
             return RedirectToAction(nameof(Index), "Patients");
+        }
+
+        var appts = _appointmentRepository.GetAll().Where(a => a.PatientId == patient.Id).ToList();
+        foreach (var appt in appts)
+        {
+            appt.Status = "CANCELLED";
+            _appointmentRepository.Update(appt);
         }
 
         await _apiClient.DeleteAsync(id);

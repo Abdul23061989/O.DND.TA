@@ -11,4 +11,5 @@ public class Appointment
     public string DoctorName { get; set; } = "Dr. Zubaida Mubeen";
 
     public string AppointmentDateAndTime => $"{AppointmentDateTime:yyyy-MM-dd HH:mm} {TimeZone}";
+    public string Status { get; set; } = "SCHEDULED";
 }

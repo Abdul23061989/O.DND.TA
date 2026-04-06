@@ -50,6 +50,20 @@ public class AppointmentRepository
         SaveAppointments();
     }
 
+    public void Update(Appointment appointment)
+    {
+        Refresh();
+        var existing = GetById(appointment.Id);
+        if (existing is null) return;
+
+        var index = _appointments.IndexOf(existing);
+        if (index != -1)
+        {
+            _appointments[index] = appointment;
+            SaveAppointments();
+        }
+    }
+
     private List<Appointment> LoadAppointments()
     {
         lock (_lock)

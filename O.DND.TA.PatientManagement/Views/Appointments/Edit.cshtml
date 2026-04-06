@@ -1,0 +1,129 @@
+@model O.DND.TA.PatientManagement.Shared.Models.AppointmentBookingModel
+
+@{
+    ViewData["Title"] = "Update Appointment";
+}
+
+<div class="page-card">
+    <div class="page-header">
+        <div>
+            <div class="page-header-title-row">
+                <h2>Update Book Appointment</h2>
+                <a class="btn btn-secondary" href="@Url.Action("Index", "Appointments")">Back to Appointments</a>
+            </div>
+            <p>Update or Reschedule an appointment.</p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ViewBag.Message))
+    {
+        <div class="alert alert-success">@ViewBag.Message</div>
+    }
+
+    @if (ViewData.ModelState.ErrorCount > 0)
+    {
+        <div asp-validation-summary="ModelOnly" class="error-message"></div>
+    }
+
+    <form method="post" asp-action="Edit" asp-route-id="@ViewBag.AppointmentId">
+        <div class="form-group" style="position: relative;">
+            <label>Patient Search</label>
+            <input type="text" id="patientSearch" placeholder="Type name, CUPID, etc..." autocomplete="off" style="width: 100%; padding: 8px; box-sizing: border-box;" />
+            <div id="patientDropdown" style="display:none; position: absolute; max-height: 200px; overflow-y: auto; background: white; border: 1px solid #ccc; width: 100%; z-index: 1000;"></div>
+            
+            <input type="hidden" asp-for="PatientId" id="patientIdHidden" required />
+            
+            <label style="margin-top: 10px; display: block;">Patient Name</label>
+            <input type="text" id="patientNameDisplay" readonly style="width: 100%; padding: 8px; box-sizing: border-box; background: #eee;" />
+        </div>
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label asp-for="AppointmentDate">Appointment Date</label>
+                <input asp-for="AppointmentDate" type="date" min="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="form-group half-width">
+                <label asp-for="AppointmentTime">Appointment Time</label>
+                <input asp-for="AppointmentTime" type="time" required />
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label asp-for="TimeZone">Time Zone</label>
+                <select asp-for="TimeZone" required>
+                    <option value="IST">IST</option>
+                    <option value="UTC">UTC</option>
+                    <option value="GMT">GMT</option>
+                    <option value="EST">EST</option>
+                    <option value="PST">PST</option>
+                </select>
+            </div>
+            <div class="form-group half-width">
+                <label>Consultation Doctor</label>
+                <input type="text" value="Dr. Zubaida Mubeen" readonly />
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Update Appointment</button>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var patients = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.Patients));
+        var searchInput = document.getElementById('patientSearch');
+        var dropdown = document.getElementById('patientDropdown');
+        var idHidden = document.getElementById('patientIdHidden');
+        var nameDisplay = document.getElementById('patientNameDisplay');
+
+        // Pre-fill if PatientId exists
+        if (idHidden.value) {
+            var selectedPatient = patients.find(function(p) { return p.Id === idHidden.value; });
+            if (selectedPatient) {
+                var fullName = selectedPatient.FirstName + ' ' + selectedPatient.LastName;
+                searchInput.value = fullName;
+                nameDisplay.value = fullName;
+            }
+        }
+
+        searchInput.addEventListener('input', function() {
+            var val = this.value.toLowerCase();
+            dropdown.innerHTML = '';
+            if (!val) {
+                dropdown.style.display = 'none';
+                return;
+            }
+            
+            var matches = patients.filter(function(p) {
+                return (p.FirstName && p.FirstName.toLowerCase().includes(val)) ||
+                       (p.LastName && p.LastName.toLowerCase().includes(val)) ||
+                       (p.Id && p.Id.toLowerCase().includes(val)) ||
+                       (p.PassportId && p.PassportId.toLowerCase().includes(val));
+            });
+
+            if (matches.length > 0) {
+                matches.forEach(function(p) {
+                    var div = document.createElement('div');
+                    div.style.padding = '8px';
+                    div.style.borderBottom = '1px solid #eee';
+                    div.style.cursor = 'pointer';
+                    div.innerHTML = p.FirstName + ' ' + p.LastName + ' (CUPID: ' + p.Id + ')';
+                    div.addEventListener('click', function() {
+                        idHidden.value = p.Id;
+                        nameDisplay.value = p.FirstName + ' ' + p.LastName;
+                        searchInput.value = p.FirstName + ' ' + p.LastName;
+                        dropdown.style.display = 'none';
+                    });
+                    dropdown.appendChild(div);
+                });
+                dropdown.style.display = 'block';
+            } else {
+                dropdown.style.display = 'none';
+            }
+        });
+
+        document.addEventListener('click', function(e) {
+            if (e.target !== searchInput && e.target !== dropdown) {
+                dropdown.style.display = 'none';
+            }
+        });
+    });
+</script>

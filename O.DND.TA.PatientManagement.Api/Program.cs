@@ -14,6 +14,7 @@ public class Program
         builder.Services.AddControllers();
         builder.Services.AddSwaggerGen();
         builder.Services.AddSingleton<PatientRepository>();
+builder.Services.AddSingleton<DoctorRepository>();
 
         var app = builder.Build();
 

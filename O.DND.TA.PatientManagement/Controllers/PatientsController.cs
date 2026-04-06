@@ -26,7 +26,7 @@ public class PatientsController : Controller
     {
         _logger.LogInformation("[PATIENTS] Export patients requested");
         var patients = await _apiClient.GetAllAsync();
-        var csv = "CPUID,First Name,Last Name,Date of Birth,Age,Gender,Passport ID\n";
+        var csv = "CUPID,First Name,Last Name,Date of Birth,Age,Gender,Passport ID\n";
         foreach (var p in patients)
         {
             csv += $"{p.Id},{p.FirstName},{p.LastName},{p.DateOfBirth:yyyy-MM-dd},{p.Age},{p.Gender},{p.PassportId}\n";

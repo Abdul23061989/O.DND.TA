@@ -47,12 +47,16 @@ public class PatientRepository
         var normalizedFirstName = patient.FirstName.Trim().ToLowerInvariant();
         var normalizedLastName = patient.LastName.Trim().ToLowerInvariant();
         var normalizedGender = patient.Gender.Trim().ToLowerInvariant();
+        var normalizedId = patient.IdentificationNumber.Trim().ToLowerInvariant();
+        var normalizedIdType = patient.IdType.Trim().ToLowerInvariant();
 
         return _patients.Any(p =>
-            p.FirstName.Trim().ToLowerInvariant() == normalizedFirstName &&
-            p.LastName.Trim().ToLowerInvariant() == normalizedLastName &&
-            p.DateOfBirth == patient.DateOfBirth &&
-            p.Gender.Trim().ToLowerInvariant() == normalizedGender);
+            (p.FirstName.Trim().ToLowerInvariant() == normalizedFirstName &&
+             p.LastName.Trim().ToLowerInvariant() == normalizedLastName &&
+             p.DateOfBirth == patient.DateOfBirth &&
+             p.Gender.Trim().ToLowerInvariant() == normalizedGender) ||
+            (p.IdentificationNumber.Trim().ToLowerInvariant() == normalizedId && 
+             p.IdType.Trim().ToLowerInvariant() == normalizedIdType));
     }
 
     public void Update(Patient patient)
@@ -65,7 +69,11 @@ public class PatientRepository
         existing.LastName = patient.LastName;
         existing.DateOfBirth = patient.DateOfBirth;
         existing.Gender = patient.Gender;
-        existing.PassportId = patient.PassportId;
+        existing.IdType = patient.IdType;
+        existing.IdentificationNumber = patient.IdentificationNumber;
+        existing.ParentGuardianFirstName = patient.ParentGuardianFirstName;
+        existing.ParentGuardianLastName = patient.ParentGuardianLastName;
+        existing.RelationshipWithPatient = patient.RelationshipWithPatient;
         SavePatients();
     }
 
@@ -86,11 +94,8 @@ public class PatientRepository
             {
                 var initialPatients = new List<Patient>
                 {
-                    new Patient { Id = "A1B2C3D4", FirstName = "Alice", LastName = "Johnson", DateOfBirth = new DateOnly(1988, 1, 1), Gender = "Female", PassportId = "P123456" },
-                    new Patient { Id = "E5F6G7H8", FirstName = "Miguel", LastName = "Santos", DateOfBirth = new DateOnly(1972, 1, 1), Gender = "Male", PassportId = "P234567" },
-                    new Patient { Id = "I9J0K1L2", FirstName = "Sofia", LastName = "Patel", DateOfBirth = new DateOnly(1997, 1, 1), Gender = "Female", PassportId = "P345678" },
-                    new Patient { Id = "M3N4O5P6", FirstName = "John", LastName = "Doe", DateOfBirth = new DateOnly(1961, 1, 1), Gender = "Male", PassportId = "P456789" },
-                    new Patient { Id = "Q7R8S9T0", FirstName = "Emma", LastName = "Brown", DateOfBirth = new DateOnly(1984, 1, 1), Gender = "Female", PassportId = "P567890" }
+                    new Patient { Id = "A1B2C3D4-M3N4O5P6", FirstName = "Alice", LastName = "Johnson", DateOfBirth = new DateOnly(1988, 1, 1), Gender = "Female", IdType = "Passport", IdentificationNumber = "P123456", ParentGuardianFirstName = "John", ParentGuardianLastName = "Johnson", RelationshipWithPatient = "Father" },
+                    new Patient { Id = "E5F6G7H8-Q7R8S9T0", FirstName = "Miguel", LastName = "Santos", DateOfBirth = new DateOnly(1972, 1, 1), Gender = "Male", IdType = "Aadhar", IdentificationNumber = "123456789012" }
                 };
 
                 SavePatients(initialPatients);
@@ -133,6 +138,8 @@ public class PatientRepository
     {
         const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
         var random = new Random();
-        return new string(Enumerable.Range(0, 8).Select(_ => chars[random.Next(chars.Length)]).ToArray());
+        var part1 = new string(Enumerable.Range(0, 8).Select(_ => chars[random.Next(chars.Length)]).ToArray());
+        var part2 = new string(Enumerable.Range(0, 8).Select(_ => chars[random.Next(chars.Length)]).ToArray());
+        return $"{part1}-{part2}";
     }
 }

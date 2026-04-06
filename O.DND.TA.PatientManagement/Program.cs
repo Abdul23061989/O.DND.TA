@@ -36,8 +36,22 @@ public class Program
                 client.BaseAddress = new Uri("http://localhost:5000");
             }
         });
+        builder.Services.AddHttpClient<DoctorApiClient>((serviceProvider, client) =>
+        {
+            var httpContextAccessor = serviceProvider.GetRequiredService<IHttpContextAccessor>();
+            var context = httpContextAccessor.HttpContext;
+            if (context != null)
+            {
+                client.BaseAddress = new Uri($"{context.Request.Scheme}://{context.Request.Host}");
+            }
+            else
+            {
+                client.BaseAddress = new Uri("http://localhost:5000");
+            }
+        });
         builder.Services.AddSingleton<PatientRepository>();
         builder.Services.AddSingleton<AppointmentRepository>();
+        builder.Services.AddSingleton<DoctorRepository>();
 
         var app = builder.Build();
 

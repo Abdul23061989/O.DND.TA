@@ -9,7 +9,7 @@
         <div>
             <div class="page-header-title-row">
                 <h2>Book Appointments</h2>
-                <a class="btn btn-secondary" href="@Url.Action("Index", "Patients")">Back to Patients</a>
+                <a class="btn btn-secondary" href="@Url.Action("Index", "Appointments")">Back to Appointments</a>
             </div>
             <p>Schedule a new appointment for a patient with Dr. Zubaida Mubeen.</p>
         </div>
@@ -26,20 +26,20 @@
     }
 
     <form method="post" asp-action="Create">
-        <div class="form-group">
-            <label asp-for="PatientId">Patient</label>
-            <select asp-for="PatientId" required>
-                <option value="">Select Patient</option>
-                @foreach (var patient in (IEnumerable<O.DND.TA.PatientManagement.Shared.Models.Patient>)ViewBag.Patients)
-                {
-                    <option value="@patient.Id">@patient.FirstName @patient.LastName</option>
-                }
-            </select>
+        <div class="form-group" style="position: relative;">
+            <label>Patient Search</label>
+            <input type="text" id="patientSearch" placeholder="Type name, CUPID, etc..." autocomplete="off" style="width: 100%; padding: 8px; box-sizing: border-box;" />
+            <div id="patientDropdown" style="display:none; position: absolute; max-height: 200px; overflow-y: auto; background: white; border: 1px solid #ccc; width: 100%; z-index: 1000;"></div>
+            
+            <input type="hidden" asp-for="PatientId" id="patientIdHidden" required />
+            
+            <label style="margin-top: 10px; display: block;">Patient Name</label>
+            <input type="text" id="patientNameDisplay" readonly style="width: 100%; padding: 8px; box-sizing: border-box; background: #eee;" />
         </div>
         <div class="form-row">
             <div class="form-group half-width">
                 <label asp-for="AppointmentDate">Appointment Date</label>
-                <input asp-for="AppointmentDate" type="date" required />
+                <input asp-for="AppointmentDate" type="date" min="@DateTime.Now.ToString("yyyy-MM-dd")" required />
             </div>
             <div class="form-group half-width">
                 <label asp-for="AppointmentTime">Appointment Time</label>
@@ -58,10 +58,71 @@
                 </select>
             </div>
             <div class="form-group half-width">
-                <label>Consultation Doctor</label>
-                <input type="text" value="Dr. Zubaida Mubeen" readonly />
+                <label asp-for="DoctorName">Consultation Doctor</label>
+                <select asp-for="DoctorName" required>
+                    <option value="">Select Doctor</option>
+                    @if (ViewBag.Doctors != null)
+                    {
+                        foreach (var doc in ViewBag.Doctors as IEnumerable<O.DND.TA.PatientManagement.Shared.Models.Doctor>)
+                        {
+                            <option value="@doc.FullName">@doc.FullName</option>
+                        }
+                    }
+                </select>
             </div>
         </div>
-        <button type="submit" class="btn btn-primary">Submit</button>
+        <button type="submit" class="btn btn-primary">Schedule</button>
     </form>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var patients = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.Patients));
+        var searchInput = document.getElementById('patientSearch');
+        var dropdown = document.getElementById('patientDropdown');
+        var idHidden = document.getElementById('patientIdHidden');
+        var nameDisplay = document.getElementById('patientNameDisplay');
+
+        searchInput.addEventListener('input', function() {
+            var val = this.value.toLowerCase();
+            dropdown.innerHTML = '';
+            if (!val) {
+                dropdown.style.display = 'none';
+                return;
+            }
+            
+            var matches = patients.filter(function(p) {
+                return (p.FirstName && p.FirstName.toLowerCase().includes(val)) ||
+                       (p.LastName && p.LastName.toLowerCase().includes(val)) ||
+                       (p.Id && p.Id.toLowerCase().includes(val)) ||
+                       (p.IdentificationNumber && p.IdentificationNumber.toLowerCase().includes(val));
+            });
+
+            if (matches.length > 0) {
+                matches.forEach(function(p) {
+                    var div = document.createElement('div');
+                    div.style.padding = '8px';
+                    div.style.borderBottom = '1px solid #eee';
+                    div.style.cursor = 'pointer';
+                    div.innerHTML = p.FirstName + ' ' + p.LastName + ' (CUPID: ' + p.Id + ')';
+                    div.addEventListener('click', function() {
+                        idHidden.value = p.Id;
+                        nameDisplay.value = p.FirstName + ' ' + p.LastName;
+                        searchInput.value = p.FirstName + ' ' + p.LastName;
+                        dropdown.style.display = 'none';
+                    });
+                    dropdown.appendChild(div);
+                });
+                dropdown.style.display = 'block';
+            } else {
+                dropdown.style.display = 'none';
+            }
+        });
+
+        document.addEventListener('click', function(e) {
+            if (e.target !== searchInput && e.target !== dropdown) {
+                dropdown.style.display = 'none';
+            }
+        });
+    });
+</script>

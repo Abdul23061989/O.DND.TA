@@ -15,12 +15,18 @@ public class AppointmentsController : Controller
         _appointmentRepository = appointmentRepository;
     }
 
-    public IActionResult Index()
+    public IActionResult Index(string filterOptions = null)
     {
         var appointments = _appointmentRepository.GetAll()
             .OrderBy(a => a.AppointmentDateTime)
             .ToList();
 
+        if (filterOptions == "today")
+        {
+            appointments = appointments.Where(a => a.AppointmentDateTime.Date == DateTime.Today && a.Status != "CANCELLED").ToList();
+        }
+
+        ViewBag.Patients = _patientRepository.GetAll().ToList();
         return View(appointments);
     }
 
@@ -68,6 +74,16 @@ public class AppointmentsController : Controller
         }
 
         var appointmentDateTime = model.AppointmentDate.ToDateTime(model.AppointmentTime);
+        if (appointmentDateTime < DateTime.Now)
+        {
+            ModelState.AddModelError(string.Empty, "Cannot schedule an appointment in the past.");
+            return View(model);
+        }
+        if (_appointmentRepository.GetAll().Any(a => a.AppointmentDateTime == appointmentDateTime && a.Status != "CANCELLED"))
+        {
+            ModelState.AddModelError(string.Empty, "An appointment at the same date and time already exists.");
+            return View(model);
+        }
         var appointment = new Appointment
         {
             PatientId = patient!.Id,
@@ -88,8 +104,86 @@ public class AppointmentsController : Controller
     [HttpPost]
     public IActionResult Delete(string id)
     {
-        _appointmentRepository.Delete(id);
-        TempData["Message"] = "Appointment canceled successfully.";
+        var appointment = _appointmentRepository.GetById(id);
+        if (appointment != null)
+        {
+            appointment.Status = "CANCELLED";
+            _appointmentRepository.Update(appointment);
+            TempData["Message"] = "Appointment canceled successfully.";
+        }
         return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public IActionResult Edit(string id)
+    {
+        var appointment = _appointmentRepository.GetById(id);
+        if (appointment == null) return NotFound();
+
+        ViewBag.Patients = _patientRepository.GetAll().ToList();
+        var model = new AppointmentBookingModel
+        {
+            PatientId = appointment.PatientId,
+            AppointmentDate = DateOnly.FromDateTime(appointment.AppointmentDateTime),
+            AppointmentTime = TimeOnly.FromDateTime(appointment.AppointmentDateTime),
+            TimeZone = appointment.TimeZone,
+            DoctorName = appointment.DoctorName
+        };
+
+        ViewBag.AppointmentId = appointment.Id;
+        return View(model);
+    }
+
+    [HttpPost]
+    public IActionResult Edit(string id, AppointmentBookingModel model)
+    {
+        ViewBag.Patients = _patientRepository.GetAll().ToList();
+        ViewBag.AppointmentId = id;
+        
+        if (!ModelState.IsValid) return View(model);
+
+        var appointmentDateTime = model.AppointmentDate.ToDateTime(model.AppointmentTime);
+        if (appointmentDateTime < DateTime.Now)
+        {
+            ModelState.AddModelError(string.Empty, "Cannot schedule an appointment in the past.");
+            return View(model);
+        }
+
+        var existingWithSameTime = _appointmentRepository.GetAll()
+            .FirstOrDefault(a => a.Id != id && a.AppointmentDateTime == appointmentDateTime && a.Status != "CANCELLED");
+        if (existingWithSameTime != null)
+        {
+            ModelState.AddModelError(string.Empty, "An appointment at the same date and time already exists.");
+            return View(model);
+        }
+
+        var appointment = _appointmentRepository.GetById(id);
+        if (appointment == null) return NotFound();
+
+        var patient = _patientRepository.GetById(model.PatientId);
+        appointment.PatientId = patient!.Id;
+        appointment.PatientFirstName = patient.FirstName;
+        appointment.PatientLastName = patient.LastName;
+        appointment.AppointmentDateTime = appointmentDateTime;
+        appointment.TimeZone = model.TimeZone;
+        appointment.Status = "SCHEDULED"; // Reset to scheduled if they reschedule
+
+        _appointmentRepository.Update(appointment);
+
+        TempData["Message"] = "Appointment updated successfully.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    public IActionResult Export()
+    {
+        var appointments = _appointmentRepository.GetAll().OrderBy(a => a.AppointmentDateTime).ToList();
+        var csv = "First Name,Last Name,Visit Date and Time,Consultation Doctor,Status\n";
+        foreach (var a in appointments)
+        {
+            var isConsulted = a.Status == "SCHEDULED" && a.AppointmentDateTime <= DateTime.Now;
+            var displayStatus = isConsulted ? "CONSULTED" : a.Status;
+            csv += $"{a.PatientFirstName},{a.PatientLastName},{a.AppointmentDateAndTime},{a.DoctorName},{displayStatus}\n";
+        }
+        return File(System.Text.Encoding.UTF8.GetBytes(csv), "text/csv", "appointments.csv");
     }
 }

@@ -8,7 +8,6 @@
     <div>
         <div class="page-header-title-row">
             <h2>Appointments</h2>
-            <a class="btn btn-secondary" href="@Url.Action("Create", "Appointments")">Schedule an Appointment</a>
         </div>
         <p>View upcoming appointment schedules sorted by the next appointment first.</p>
     </div>
@@ -21,35 +20,87 @@
 
 @if (Model != null && Model.Any())
 {
-    <div class="table-card wide-table" style="overflow-x: auto;">
-        <table class="patient-table">
+    <div class="page-action-row">
+        <a class="btn btn-primary" href="@Url.Action("Create", "Appointments")">Schedule an Appointment</a>
+        <a class="btn btn-secondary" href="@Url.Action("Export", "Appointments")">Export</a>
+        <input type="text" id="searchInput" placeholder="Search appointments..." style="margin-left: auto; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" />
+    </div>
+    <div class="table-card wide-table" style="overflow-x: auto; width: 120%;">
+        <table class="patient-table" style="border-collapse: collapse; width: 100%;">
             <thead>
                 <tr>
-                    <th>Patient First Name</th>
-                    <th>Patient Last Name</th>
-                    <th>Appointment Date and Time</th>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Visit Date and Time</th>
                     <th>Consultation Doctor</th>
+                    <th>Status</th>
                     <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
             @foreach (var appointment in Model)
             {
-                <tr>
+                var isConsulted = appointment.Status == "SCHEDULED" && appointment.AppointmentDateTime <= DateTime.Now;
+                var displayStatus = isConsulted ? "CONSULTED" : appointment.Status;
+                
+                var patientList = ViewBag.Patients as IEnumerable<O.DND.TA.PatientManagement.Shared.Models.Patient>;
+                var patient = patientList?.FirstOrDefault(p => p.Id == appointment.PatientId);
+                var passportId = patient?.PassportId ?? "";
+
+                <tr data-passport="@passportId">
                     <td>@appointment.PatientFirstName</td>
                     <td>@appointment.PatientLastName</td>
                     <td>@appointment.AppointmentDateAndTime</td>
                     <td>@appointment.DoctorName</td>
+                    <td>@displayStatus</td>
                     <td>
-                        <form method="post" asp-action="Delete" asp-controller="Appointments" asp-route-id="@appointment.Id" style="display:inline; margin:0;">
-                            <button type="submit" class="btn btn-remove">Cancel</button>
-                        </form>
+                        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+                            @if (appointment.Status == "CANCELLED")
+                            {
+                                <a class="btn btn-secondary" href="@Url.Action("Edit", "Appointments", new { id = appointment.Id })">Re-Schedule</a>
+                            }
+                            else if (!isConsulted)
+                            {
+                                <a class="btn btn-secondary" href="@Url.Action("Edit", "Appointments", new { id = appointment.Id })">Edit</a>
+                                <form method="post" asp-action="Delete" asp-controller="Appointments" asp-route-id="@appointment.Id" onsubmit="return confirm('Are you sure you want to cancel this appointment?');" style="display:inline; margin:0; padding:0;">
+                                    <button type="submit" class="btn btn-remove">Cancel</button>
+                                </form>
+                            }
+                        </div>
                     </td>
                 </tr>
             }
             </tbody>
         </table>
     </div>
+
+    @section Scripts {
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const searchInput = document.getElementById('searchInput');
+                const table = document.querySelector('.patient-table');
+                const rows = Array.from(table.querySelectorAll('tbody tr'));
+
+                searchInput.addEventListener('input', function() {
+                    const query = this.value.toLowerCase();
+                    rows.forEach(row => {
+                        const cells = Array.from(row.querySelectorAll('td'));
+                        const passport = row.getAttribute('data-passport') || '';
+                        
+                        const searchText = (
+                            cells[0].textContent + ' ' + 
+                            cells[1].textContent + ' ' + 
+                            cells[2].textContent + ' ' + 
+                            cells[3].textContent + ' ' + 
+                            passport
+                        ).toLowerCase();
+                        
+                        row.style.display = searchText.includes(query) ? '' : 'none';
+                    });
+                });
+            });
+        </script>
+    }
 }
 else
 {

@@ -7,11 +7,13 @@ namespace O.DND.TA.PatientManagement.Controllers;
 public class HomeController : Controller
 {
     private readonly PatientApiClient _apiClient;
+    private readonly AppointmentRepository _appointmentRepository;
     private readonly ILogger<HomeController> _logger;
 
-    public HomeController(PatientApiClient apiClient, ILogger<HomeController> logger)
+    public HomeController(PatientApiClient apiClient, AppointmentRepository appointmentRepository, ILogger<HomeController> logger)
     {
         _apiClient = apiClient;
+        _appointmentRepository = appointmentRepository;
         _logger = logger;
     }
 
@@ -27,6 +29,12 @@ public class HomeController : Controller
         }
 
         var patients = await _apiClient.GetAllAsync();
+        var appointments = _appointmentRepository.GetAll();
+        ViewBag.TotalAppointments = appointments.Count();
+        ViewBag.AppointmentsToday = appointments.Count(a => a.AppointmentDateTime.Date == DateTime.Today && a.Status != "CANCELLED");
+        ViewBag.TotalAppointments = appointments.Count();
+        ViewBag.Patients = patients;
+
         return View(patients);
     }
 

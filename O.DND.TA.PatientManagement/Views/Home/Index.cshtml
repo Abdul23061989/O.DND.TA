@@ -6,12 +6,10 @@
 }
 
 <div class="page-header">
-    <div></div>
-</div>
-
-<div class="summary-card total-card">
-    <h3>Total Patients</h3>
-    <p class="tile-value">@patientCount</p>
+    <div>
+        <h2>Dashboard</h2>
+        <p>Welcome to your OralCare360 management hub.</p>
+    </div>
 </div>
 
 @if (TempData["Message"] != null)
@@ -26,4 +24,109 @@
     <div class="error-message">@TempData["Error"]</div>
 }
 
+<div class="dashboard-cards" style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 2rem;">
+    <a href="@Url.Action("Index", "Patients")" style="text-decoration: none; flex: 1; min-width: 250px;">
+        <div class="summary-card total-card" style="margin-top: 0; transition: transform 0.2s ease, box-shadow 0.2s ease;">
+            <h3>Total Patients</h3>
+            <p class="tile-value">@patientCount</p>
+        </div>
+    </a>
+    <a href="@Url.Action("Index", "Appointments", new { filterOptions = "today" })" style="text-decoration: none; flex: 1; min-width: 250px;">
+        <div class="summary-card total-card" style="margin-top: 0; transition: transform 0.2s ease, box-shadow 0.2s ease;">
+            <h3>No. of Appointments Today</h3>
+            <p class="tile-value">@ViewBag.AppointmentsToday</p>
+        </div>
+    </a>
+    <a href="@Url.Action("Index", "Appointments")" style="text-decoration: none; flex: 1; min-width: 250px;">
+        <div class="summary-card total-card" style="margin-top: 0; transition: transform 0.2s ease, box-shadow 0.2s ease;">
+            <h3>Total Appointments</h3>
+            <p class="tile-value">@ViewBag.TotalAppointments</p>
+        </div>
+    </a>
+</div>
 
+<div class="dashboard-forms" style="display: flex; gap: 20px; flex-wrap: wrap;">
+    <!-- Rapid Patient Add Form -->
+    <div class="page-card" style="flex: 1; min-width: 320px; margin-top: 0;">
+        <h3 style="color: var(--primary); margin-top: 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; margin-bottom: 1.5rem;"><i class="fas fa-user-plus"></i> Rapid Add Patient</h3>
+        <form method="post" action="/Patient/Create">
+            <div class="form-row">
+                <div class="form-group half-width">
+                    <label>First Name</label>
+                    <input name="FirstName" required />
+                </div>
+                <div class="form-group half-width">
+                    <label>Last Name</label>
+                    <input name="LastName" required />
+                </div>
+            </div>
+            <div class="form-group">
+                <label>ID (Passport)</label>
+                <input name="PassportId" required />
+            </div>
+            <div class="form-row">
+                <div class="form-group half-width">
+                    <label>Date of Birth</label>
+                    <input name="DateOfBirth" type="date" required max="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="form-group half-width">
+                    <label>Gender</label>
+                    <select name="Gender" required>
+                        <option value="">Select</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Add Patient</button>
+        </form>
+    </div>
+
+    <!-- Rapid Book Appointment Form -->
+    <div class="page-card" style="flex: 1; min-width: 320px; margin-top: 0;">
+        <h3 style="color: var(--primary); margin-top: 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; margin-bottom: 1.5rem;"><i class="fas fa-calendar-plus"></i> Rapid Book Appointment</h3>
+        <form method="post" action="/Appointments/Create">
+            <div class="form-group" style="position: relative;">
+                <label>Patient ID (CUPID)</label>
+                <select name="PatientId" required>
+                    <option value="">Select Patient</option>
+                    @if(ViewBag.Patients != null)
+                    {
+                        foreach (var patient in (IEnumerable<O.DND.TA.PatientManagement.Shared.Models.Patient>)ViewBag.Patients)
+                        {
+                            <option value="@patient.Id">@patient.FirstName @patient.LastName (@patient.Id)</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group half-width">
+                    <label>Appointment Date</label>
+                    <input name="AppointmentDate" type="date" required min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="form-group half-width">
+                    <label>Appointment Time</label>
+                    <input name="AppointmentTime" type="time" required />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group half-width">
+                    <label>Time Zone</label>
+                    <select name="TimeZone" required>
+                        <option value="IST" selected>IST</option>
+                        <option value="UTC">UTC</option>
+                        <option value="GMT">GMT</option>
+                        <option value="EST">EST</option>
+                        <option value="PST">PST</option>
+                    </select>
+                </div>
+                <div class="form-group half-width">
+                    <label>Doctor</label>
+                    <input name="DoctorName" value="Dr. Zubaida Mubeen" readonly />
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Book Appointment</button>
+        </form>
+    </div>
+</div>
