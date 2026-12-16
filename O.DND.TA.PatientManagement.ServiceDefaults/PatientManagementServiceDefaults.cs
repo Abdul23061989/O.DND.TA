@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -16,12 +15,5 @@ public static class PatientManagementServiceDefaults
         });
 
         return services;
-    }
-
-    public static IApplicationBuilder UsePatientManagementServiceDefaults(this IApplicationBuilder app)
-    {
-        app.UseRouting();
-        // Future: Add observability, health checks, telemetry and request logging here.
-        return app;
     }
 }

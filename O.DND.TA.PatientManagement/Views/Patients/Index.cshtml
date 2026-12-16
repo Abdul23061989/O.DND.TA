@@ -32,21 +32,24 @@
         <table class="patient-table">
             <thead>
                 <tr>
-                    <th>CUPID</th>
-                    <th>First Name</th>
-                    <th>Last Name</th>
-                    <th>Age</th>
-                    <th>Gender</th>
+                    <th class="sortable" data-sort-field="id">CUPID <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                    <th class="sortable" data-sort-field="firstName">First Name <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                    <th class="sortable" data-sort-field="lastName">Last Name <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                    <th class="sortable" data-sort-field="age">Age <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                    <th class="sortable" data-sort-field="gender">Gender <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
                     <th>Actions</th>
                 </tr>
             </thead>
             <tbody id="patientTableBody">
             @foreach (var p in Model)
             {
-                <tr data-search="@p.Id @p.FirstName @p.LastName @p.Gender @p.IdentificationNumber">
+                <tr data-search="@p.Id @p.FirstName @p.LastName @p.Gender @p.IdentificationNumber" data-cupid="@p.Id" data-firstName="@p.FirstName" data-lastName="@p.LastName" data-age="@p.Age" data-gender="@p.Gender">
                     <td>
                         <div style="display:flex; align-items:center; gap:6px;">
-                            <span>@p.Id</span>
+                            <button type="button" class="patient-cupid-link" data-image="@p.ProfileImageUrl" data-name="@p.FirstName @p.LastName" data-cupid="@p.Id" title="View Patient Info"
+                                    style="background:none;border:none;cursor:pointer;color:#0066cc;text-decoration:underline;padding:0;font-weight:600;">
+                                @p.Id
+                            </button>
                             <button type="button" class="copy-btn" data-value="@p.Id" title="Copy CUPID" style="background:none;border:none;cursor:pointer;color:#0066cc;font-size:15px;padding:0;">
                                 <i class="fas fa-copy"></i>
                             </button>
@@ -81,8 +84,81 @@ else
 }
 
 @section Scripts {
+<style>
+    .patient-image-modal {
+        display: none; position: fixed; z-index: 2000;
+        left: 0; top: 0; width: 100%; height: 100%;
+        background-color: rgba(0,0,0,0.6);
+        align-items: center; justify-content: center;
+    }
+    .patient-image-modal.show { display: flex; }
+    .patient-image-modal-content {
+        background-color: white; border-radius: 12px;
+        padding: 2rem; max-width: 500px; text-align: center;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+    .patient-image-modal-content h3 { margin-top: 0; color: var(--primary); }
+    .patient-image-modal-content .patient-info {
+        text-align: left; margin: 1rem 0;
+        background: #f8fafc; padding: 1rem;
+        border-radius: 8px;
+    }
+    .patient-image-modal-content img {
+        max-width: 100%; max-height: 300px; border-radius: 8px;
+        margin: 1rem 0;
+        border: 3px solid var(--primary);
+    }
+    .patient-image-modal-content .close-btn {
+        background: var(--primary); color: white; border: none;
+        padding: 0.7rem 1.4rem; border-radius: 999px; cursor: pointer;
+        font-weight: 600; transition: transform 0.2s ease;
+    }
+    .patient-image-modal-content .close-btn:hover { transform: translateY(-1px); }
+</style>
+
+<!-- Patient Image Modal -->
+<div id="patientImageModal" class="patient-image-modal">
+    <div class="patient-image-modal-content">
+        <h3 id="patientImageName"></h3>
+        <div id="patientImageInfo" class="patient-info"></div>
+        <img id="patientImageDisplay" src="" alt="Patient" />
+        <br />
+        <button class="close-btn" onclick="document.getElementById('patientImageModal').classList.remove('show')">Close</button>
+    </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    // Patient CUPID link to show image
+    document.querySelectorAll('.patient-cupid-link').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            var imageUrl = btn.getAttribute('data-image');
+            var patientName = btn.getAttribute('data-name');
+            var patientCupid = btn.getAttribute('data-cupid');
+            var modal = document.getElementById('patientImageModal');
+            var imgDisplay = document.getElementById('patientImageDisplay');
+            var nameDisplay = document.getElementById('patientImageName');
+            var infoDisplay = document.getElementById('patientImageInfo');
+            
+            if (imageUrl && imageUrl.trim() !== '') {
+                imgDisplay.src = imageUrl;
+            } else {
+                imgDisplay.src = '/images/default-profile.svg';
+            }
+            nameDisplay.textContent = patientName;
+            infoDisplay.innerHTML = '<strong>CUPID:</strong> ' + patientCupid;
+            modal.classList.add('show');
+        });
+    });
+
+    // Close modal when clicking outside
+    document.getElementById('patientImageModal').addEventListener('click', function (e) {
+        if (e.target === this) {
+            this.classList.remove('show');
+        }
+    });
+
     // Copy CUPID
     document.querySelectorAll('.copy-btn').forEach(function (btn) {
         btn.addEventListener('click', function (e) {
@@ -94,6 +170,59 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
     });
+
+    // Sorting variables
+    var currentSortField = null;
+    var currentSortDirection = 'asc'; // 'asc' or 'desc'
+
+    // Sorting
+    document.querySelectorAll('th.sortable').forEach(function (th) {
+        th.addEventListener('click', function () {
+            var field = this.getAttribute('data-sort-field');
+            
+            // Change direction if clicking same field
+            if (currentSortField === field) {
+                currentSortDirection = currentSortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSortField = field;
+                currentSortDirection = 'asc';
+            }
+
+            // Remove 'sorted' class from all headers
+            document.querySelectorAll('th.sortable').forEach(function (h) {
+                h.classList.remove('sorted');
+                var icon = h.querySelector('.sort-icon i');
+                if (icon) icon.className = 'fas fa-sort';
+            });
+
+            // Add 'sorted' class to current header
+            this.classList.add('sorted');
+            var icon = this.querySelector('.sort-icon i');
+            if (icon) {
+                icon.className = currentSortDirection === 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down';
+            }
+
+            sortRows();
+            renderPage();
+        });
+    });
+
+    function sortRows() {
+        filteredRows.sort(function (a, b) {
+            var aVal = a.getAttribute('data-' + currentSortField) || '';
+            var bVal = b.getAttribute('data-' + currentSortField) || '';
+
+            // Numeric sort for age, text sort for others
+            var aNum = parseFloat(aVal);
+            var bNum = parseFloat(bVal);
+            if (!isNaN(aNum) && !isNaN(bNum)) {
+                return currentSortDirection === 'asc' ? aNum - bNum : bNum - aNum;
+            } else {
+                var cmp = aVal.localeCompare(bVal);
+                return currentSortDirection === 'asc' ? cmp : -cmp;
+            }
+        });
+    }
 
     // Search
     var searchInput = document.getElementById('searchInput');
@@ -107,6 +236,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         allRows.forEach(function (r) { r.style.display = 'none'; });
         currentPage = 1;
+        if (currentSortField) sortRows();
         renderPage();
     }
     if (searchInput) searchInput.addEventListener('input', applySearch);

@@ -8,9 +8,9 @@ namespace O.DND.TA.PatientManagement.Controllers.Api;
 [Route("api")]
 public class PatientsController : ControllerBase
 {
-    private readonly PatientRepository _repository;
+    private readonly O.DND.TA.PatientManagement.Shared.IPatientRepository _repository;
 
-    public PatientsController(PatientRepository repository)
+    public PatientsController(O.DND.TA.PatientManagement.Shared.IPatientRepository repository)
     {
         _repository = repository;
     }

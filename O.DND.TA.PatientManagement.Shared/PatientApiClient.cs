@@ -20,7 +20,14 @@ public class PatientApiClient
 
     public async Task<Patient?> GetByIdAsync(string id)
     {
-        return await _client.GetFromJsonAsync<Patient>($"api/GetPatient/{id}");
+        var response = await _client.GetAsync($"api/GetPatient/{id}");
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<Patient>();
     }
 
     public async Task<Patient> CreateAsync(Patient patient)
@@ -40,5 +47,19 @@ public class PatientApiClient
     {
         var response = await _client.DeleteAsync($"api/DeletePatient/{id}");
         response.EnsureSuccessStatusCode();
+    }
+
+    public async Task<IEnumerable<Appointment>?> GetPatientAppointmentsAsync(string patientId)
+    {
+        try
+        {
+            var appointments = await _client.GetFromJsonAsync<List<Appointment>>($"api/appointments/{patientId}");
+            return appointments ?? new List<Appointment>();
+        }
+        catch (Exception)
+        {
+            // If appointments endpoint fails, return empty list
+            return new List<Appointment>();
+        }
     }
 }

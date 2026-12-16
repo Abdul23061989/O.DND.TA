@@ -10,6 +10,7 @@ public class Appointment
     public string TimeZone { get; set; } = "IST";
     public string DoctorName { get; set; } = "Dr. Zubaida Mubeen";
 
-    public string AppointmentDateAndTime => $"{AppointmentDateTime:yyyy-MM-dd HH:mm} {TimeZone}";
+    // Use 12-hour format with AM/PM for display (e.g. 2026-04-09 03:30 PM IST)
+    public string AppointmentDateAndTime => $"{AppointmentDateTime:yyyy-MM-dd hh:mm tt} {TimeZone}";
     public string Status { get; set; } = "SCHEDULED";
 }

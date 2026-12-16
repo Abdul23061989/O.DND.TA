@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Verify OTP";
+}
+
+<h2>Verify OTP</h2>
+<form method="post" asp-action="VerifyOtp">
+    <div>
+        <label>Identifier</label>
+        <input name="identifier" value="@ViewBag.Identifier" />
+    </div>
+    <div>
+        <label>OTP</label>
+        <input name="otp" />
+    </div>
+    <button type="submit">Verify</button>
+</form>
+@if(ViewBag.Error != null){
+    <div style="color:red">@ViewBag.Error</div>
+}
+@if(ViewBag.OtpHint != null){
+    <div style="color:green">[Dev Hint: OTP is @ViewBag.OtpHint]</div>
+}

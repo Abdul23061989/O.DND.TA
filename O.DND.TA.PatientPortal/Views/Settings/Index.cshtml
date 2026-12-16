@@ -1,0 +1,207 @@
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<div class="page-card">
+    <div class="page-header">
+        <div class="page-header-title-row">
+            <h2><i class="fas fa-cog"></i> Settings</h2>
+        </div>
+        <p>Manage your account preferences and settings.</p>
+    </div>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success"><strong>✓</strong> @TempData["Message"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="error-message">@TempData["Error"]</div>
+    }
+
+    <!-- Theme and Color Customization Section -->
+    <details class="settings-section">
+        <summary style="cursor: pointer; margin-bottom: 1rem; color:var(--primary); border-bottom:2px solid #e2e8f0; padding-bottom:0.75rem; list-style: none;">
+            <h3 style="margin:0; display: inline;"><i class="fas fa-palette"></i> Theme & Color Settings</h3>
+            <i class="fas fa-chevron-down" style="float: right; transition: transform 0.3s;"></i>
+        </summary>
+        <div style="padding-left: 1rem;">
+            <form method="post" asp-action="ChangeTheme" style="margin-bottom: 2rem;">
+                <div class="form-group" style="max-width:400px;">
+                    <label for="theme">Select Theme</label>
+                    <select name="theme" id="theme" required>
+                        <option value="light" selected>Light Mode</option>
+                        <option value="dark">Dark Mode</option>
+                    </select>
+                    <small style="color:#6b7280; margin-top:0.35rem; display:block;">Choose your preferred theme for the application.</small>
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Apply Theme</button>
+            </form>
+
+            <form method="post" asp-action="ChangeColor" id="colorForm">
+                <div class="form-group">
+                    <label style="margin-bottom:1rem; display:block;">Select a Color Theme</label>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+                        <!-- Preset Colors -->
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="color" value="#2ec4b6" style="cursor: pointer;" />
+                            <div style="width: 24px; height: 24px; background-color: #2ec4b6; border-radius: 4px; border: 2px solid #ddd;"></div>
+                            <span>Teal</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="color" value="#3b82f6" style="cursor: pointer;" />
+                            <div style="width: 24px; height: 24px; background-color: #3b82f6; border-radius: 4px; border: 2px solid #ddd;"></div>
+                            <span>Blue</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="color" value="#8b5cf6" style="cursor: pointer;" />
+                            <div style="width: 24px; height: 24px; background-color: #8b5cf6; border-radius: 4px; border: 2px solid #ddd;"></div>
+                            <span>Purple</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="color" value="#ec4899" style="cursor: pointer;" />
+                            <div style="width: 24px; height: 24px; background-color: #ec4899; border-radius: 4px; border: 2px solid #ddd;"></div>
+                            <span>Pink</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="color" value="#f59e0b" style="cursor: pointer;" />
+                            <div style="width: 24px; height: 24px; background-color: #f59e0b; border-radius: 4px; border: 2px solid #ddd;"></div>
+                            <span>Amber</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="color" value="#ef4444" style="cursor: pointer;" />
+                            <div style="width: 24px; height: 24px; background-color: #ef4444; border-radius: 4px; border: 2px solid #ddd;"></div>
+                            <span>Red</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="color" value="#10b981" style="cursor: pointer;" />
+                            <div style="width: 24px; height: 24px; background-color: #10b981; border-radius: 4px; border: 2px solid #ddd;"></div>
+                            <span>Emerald</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="color" value="#14b8a6" style="cursor: pointer;" />
+                            <div style="width: 24px; height: 24px; background-color: #14b8a6; border-radius: 4px; border: 2px solid #ddd;"></div>
+                            <span>Cyan</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="color" value="#6366f1" style="cursor: pointer;" />
+                            <div style="width: 24px; height: 24px; background-color: #6366f1; border-radius: 4px; border: 2px solid #ddd;"></div>
+                            <span>Indigo</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="color" value="#f97316" style="cursor: pointer;" />
+                            <div style="width: 24px; height: 24px; background-color: #f97316; border-radius: 4px; border: 2px solid #ddd;"></div>
+                            <span>Orange</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="color" value="#84cc16" style="cursor: pointer;" />
+                            <div style="width: 24px; height: 24px; background-color: #84cc16; border-radius: 4px; border: 2px solid #ddd;"></div>
+                            <span>Lime</span>
+                        </label>
+                    </div>
+
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Or choose a custom color:</label>
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <input type="color" id="customColor" name="customColor" value="@ViewBag.CurrentColor" style="width: 50px; height: 40px; border: none; border-radius: 4px; cursor: pointer;" />
+                        <input type="text" id="colorHex" placeholder="#RRGGBB" value="@ViewBag.CurrentColor" style="padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; font-family: monospace; width: 120px;" />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top: 1rem;"><i class="fas fa-check"></i> Apply Color</button>
+            </form>
+        </div>
+    </details>
+
+    <!-- Profile Picture Settings Section -->
+    <details class="settings-section">
+        <summary style="cursor: pointer; margin-bottom: 1rem; color:var(--primary); border-bottom:2px solid #e2e8f0; padding-bottom:0.75rem; list-style: none;">
+            <h3 style="margin:0; display: inline;"><i class="fas fa-user-circle"></i> Profile Picture</h3>
+            <i class="fas fa-chevron-down" style="float: right; transition: transform 0.3s;"></i>
+        </summary>
+        <div style="padding-left: 1rem;">
+            <form method="post" asp-action="UploadProfilePicture" enctype="multipart/form-data" id="uploadForm">
+                <div class="form-group" style="max-width:400px;">
+                    <label for="profileImageFile">Upload New Profile Picture</label>
+                    <input type="file" id="profileImageFile" name="profileImage" accept="image/*" />
+                    <small style="color:#6b7280; margin-top:0.35rem; display:block;">Supported formats: JPG, PNG, GIF (Max 5MB)</small>
+                </div>
+                <button type="submit" class="btn btn-primary" id="uploadBtn"><i class="fas fa-upload"></i> Upload Picture</button>
+            </form>
+        </div>
+    </details>
+</div>
+
+<style>
+    .settings-section { margin-bottom: 1.5rem; }
+    details summary i { transition: transform 0.3s; }
+    details[open] summary i { transform: rotate(180deg); }
+</style>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var themeSelect = document.getElementById('theme');
+            var currentTheme = '@ViewBag.CurrentTheme';
+            var currentColor = '@ViewBag.CurrentColor';
+            if (themeSelect && currentTheme) {
+                themeSelect.value = currentTheme;
+            }
+
+            // Color Customization
+            var customColor = document.getElementById('customColor');
+            var colorHex = document.getElementById('colorHex');
+            var colorForm = document.getElementById('colorForm');
+            var colorRadios = document.querySelectorAll('input[name="color"]');
+
+            if (customColor && colorHex) {
+                customColor.addEventListener('change', function() {
+                    colorHex.value = this.value.toUpperCase();
+                    colorRadios.forEach(radio => radio.checked = false);
+                });
+
+                colorHex.addEventListener('change', function() {
+                    var hex = this.value.trim();
+                    if (/^#[0-9A-F]{6}$/i.test(hex)) {
+                        customColor.value = hex;
+                        colorRadios.forEach(radio => radio.checked = false);
+                    }
+                });
+            }
+
+            colorRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    if (customColor) customColor.value = this.value;
+                    if (colorHex) colorHex.value = this.value.toUpperCase();
+                });
+            });
+
+            if (currentColor) {
+                colorRadios.forEach(radio => {
+                    if (radio.value.toUpperCase() === currentColor.toUpperCase()) {
+                        radio.checked = true;
+                    }
+                });
+                if (customColor) customColor.value = currentColor;
+                if (colorHex) colorHex.value = currentColor.toUpperCase();
+            }
+
+            if (colorForm) {
+                colorForm.addEventListener('submit', function(e) {
+                    var selectedRadio = document.querySelector('input[name="color"]:checked');
+                    if (!selectedRadio) {
+                        var hex = colorHex.value.trim();
+                        if (/^#[0-9A-F]{6}$/i.test(hex)) {
+                            var hiddenInput = document.createElement('input');
+                            hiddenInput.type = 'hidden';
+                            hiddenInput.name = 'color';
+                            hiddenInput.value = hex;
+                            this.appendChild(hiddenInput);
+                        } else {
+                            e.preventDefault();
+                            alert('Please enter a valid hex color (e.g., #2ec4b6)');
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+}

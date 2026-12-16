@@ -1,0 +1,47 @@
+@{
+    ViewData["Title"] = "My Appointments";
+    var appointments = ViewBag.Appointments as List<O.DND.TA.PatientManagement.Shared.Models.Appointment> ?? new List<O.DND.TA.PatientManagement.Shared.Models.Appointment>();
+}
+
+<div class="page-card">
+    <div class="page-header">
+        <h2>My Appointments</h2>
+        <p>View and manage your upcoming appointments</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ViewBag.Message as string))
+    {
+        <div class="alert alert-info">@ViewBag.Message</div>
+    }
+
+    <div class="appointments-list">
+        @if (appointments != null && appointments.Any())
+        {
+            <div class="table-card">
+                <table class="patient-table">
+                    <thead>
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Appointment Date &amp; Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var appointment in appointments)
+                        {
+                            <tr>
+                                <td>@appointment.DoctorName</td>
+                                <td>@appointment.AppointmentDateAndTime</td>
+                                <td><span class="status-badge status-@appointment.Status.ToLower()">@appointment.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p>No appointments scheduled yet.</p>
+        }
+    </div>
+</div>

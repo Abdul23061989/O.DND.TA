@@ -7,10 +7,10 @@ namespace O.DND.TA.PatientManagement.Controllers;
 public class PatientController : Controller
 {
     private readonly PatientApiClient _apiClient;
-    private readonly AppointmentRepository _appointmentRepository;
+    private readonly O.DND.TA.PatientManagement.Shared.IAppointmentRepository _appointmentRepository;
     private readonly ILogger<PatientController> _logger;
 
-    public PatientController(PatientApiClient apiClient, AppointmentRepository appointmentRepository, ILogger<PatientController> logger)
+    public PatientController(PatientApiClient apiClient, O.DND.TA.PatientManagement.Shared.IAppointmentRepository appointmentRepository, ILogger<PatientController> logger)
     {
         _apiClient = apiClient;
         _appointmentRepository = appointmentRepository;
@@ -38,11 +38,13 @@ public class PatientController : Controller
         patient.IdType = patient.IdType?.Trim() ?? string.Empty;
         patient.IdentificationNumber = patient.IdentificationNumber?.Trim() ?? string.Empty;
         patient.Gender = patient.Gender?.Trim() ?? string.Empty;
+        patient.CountryCode = patient.CountryCode?.Trim() ?? string.Empty;
+        patient.PhoneNumber = patient.PhoneNumber?.Trim() ?? string.Empty;
         patient.ParentGuardianFirstName = patient.ParentGuardianFirstName?.Trim() ?? string.Empty;
         patient.ParentGuardianLastName = patient.ParentGuardianLastName?.Trim() ?? string.Empty;
         patient.RelationshipWithPatient = patient.RelationshipWithPatient?.Trim() ?? string.Empty;
 
-        _logger.LogInformation($"[PATIENT] Creating new patient - FirstName: {patient.FirstName}, LastName: {patient.LastName}, DateOfBirth: {patient.DateOfBirth}, Gender: {patient.Gender}");
+        _logger.LogInformation($"[PATIENT] Creating new patient - FirstName: {patient.FirstName}, LastName: {patient.LastName}, DateOfBirth: {patient.DateOfBirth}, Gender: {patient.Gender}, Phone={patient.CountryCode}{patient.PhoneNumber}");
 
         if (string.IsNullOrWhiteSpace(patient.FirstName))
         {
@@ -67,6 +69,14 @@ public class PatientController : Controller
         if (string.IsNullOrWhiteSpace(patient.Gender))
         {
             ModelState.AddModelError("Gender", "Patient Gender is required.");
+        }
+        if (string.IsNullOrWhiteSpace(patient.CountryCode))
+        {
+            ModelState.AddModelError("CountryCode", "Country Code is required.");
+        }
+        if (string.IsNullOrWhiteSpace(patient.PhoneNumber))
+        {
+            ModelState.AddModelError("PhoneNumber", "Mobile Number is required.");
         }
 
         var existingPatients = await _apiClient.GetAllAsync();
@@ -115,6 +125,8 @@ public class PatientController : Controller
         patient.IdType = patient.IdType?.Trim() ?? string.Empty;
         patient.IdentificationNumber = patient.IdentificationNumber?.Trim() ?? string.Empty;
         patient.Gender = patient.Gender?.Trim() ?? string.Empty;
+        patient.CountryCode = patient.CountryCode?.Trim() ?? string.Empty;
+        patient.PhoneNumber = patient.PhoneNumber?.Trim() ?? string.Empty;
         patient.ParentGuardianFirstName = patient.ParentGuardianFirstName?.Trim() ?? string.Empty;
         patient.ParentGuardianLastName = patient.ParentGuardianLastName?.Trim() ?? string.Empty;
         patient.RelationshipWithPatient = patient.RelationshipWithPatient?.Trim() ?? string.Empty;
@@ -144,6 +156,15 @@ public class PatientController : Controller
         if (string.IsNullOrWhiteSpace(patient.Gender))
         {
             ModelState.AddModelError("Gender", "Patient Gender is required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(patient.CountryCode))
+        {
+            ModelState.AddModelError("CountryCode", "Country Code is required.");
+        }
+        if (string.IsNullOrWhiteSpace(patient.PhoneNumber))
+        {
+            ModelState.AddModelError("PhoneNumber", "Mobile Number is required.");
         }
 
         var existingPatients = await _apiClient.GetAllAsync();

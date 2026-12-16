@@ -1,16 +1,16 @@
 @model O.DND.TA.PatientManagement.Shared.Models.AppointmentBookingModel
 
 @{
-    ViewData["Title"] = "Book Appointments";
+    ViewData["Title"] = "Create Appointment";
 }
 
 <div class="page-card">
     <div class="page-header">
         <div class="page-header-title-row">
-            <h2>Book Appointment</h2>
+            <h2>Create Appointment</h2>
             <a class="btn btn-secondary" href="@Url.Action("Index", "Appointments")">Back to Appointments</a>
         </div>
-        <p>Schedule a new appointment for a patient.</p>
+        <p>Schedule appointment with doctor</p>
     </div>
 
     @if (!string.IsNullOrEmpty(ViewBag.Message as string))
@@ -57,9 +57,9 @@
                 <label asp-for="DoctorName">Consultation Doctor <span style="color:#ef476f;">*</span></label>
                 <select asp-for="DoctorName" required>
                     <option value="">Select Doctor</option>
-                    @if (ViewBag.Doctors != null)
+                    @if (ViewBag.Doctors is IEnumerable<O.DND.TA.PatientManagement.Shared.Models.Doctor> doctors)
                     {
-                        foreach (var doc in ViewBag.Doctors as IEnumerable<O.DND.TA.PatientManagement.Shared.Models.Doctor>)
+                        foreach (var doc in doctors)
                         {
                             <option value="@doc.FullName">@doc.FullName</option>
                         }
@@ -67,7 +67,7 @@
                 </select>
             </div>
         </div>
-        <button type="submit" class="btn btn-primary"><i class="fas fa-calendar-plus"></i> Schedule</button>
+        <button type="submit" class="btn btn-primary" id="scheduleBtn" disabled><i class="fas fa-calendar-plus"></i> Create Appointment</button>
     </form>
 </div>
 
@@ -78,6 +78,22 @@ document.addEventListener('DOMContentLoaded', function () {
     var dropdown = document.getElementById('patientDropdown');
     var hidden = document.getElementById('patientIdHidden');
     var nameDisplay = document.getElementById('patientNameDisplay');
+    var appDateInput = document.querySelector('input[asp-for="AppointmentDate"]');
+    var appTimeInput = document.querySelector('input[asp-for="AppointmentTime"]');
+    var timeZoneSelect = document.querySelector('select[asp-for="TimeZone"]');
+    var doctorSelect = document.querySelector('select[asp-for="DoctorName"]');
+    var scheduleBtn = document.getElementById('scheduleBtn');
+    var appDateInput = document.getElementById('AppointmentDate');
+    var appTimeInput = document.getElementById('AppointmentTime');
+    var timeZoneSelect = document.getElementById('TimeZone');
+    var doctorSelect = document.getElementById('DoctorName');
+
+    // Function to check if form is valid for submission
+    function validateForm() {
+        var isValid = hidden.value && appDateInput.value && appTimeInput.value && 
+                      timeZoneSelect.value && doctorSelect.value;
+        scheduleBtn.disabled = !isValid;
+    }
 
     search.addEventListener('input', function () {
         var val = this.value.toLowerCase();
@@ -100,6 +116,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     nameDisplay.value = p.FirstName + ' ' + p.LastName;
                     search.value = p.FirstName + ' ' + p.LastName;
                     dropdown.style.display = 'none';
+                    validateForm();
                 });
                 dropdown.appendChild(d);
             });
@@ -110,5 +127,17 @@ document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('click', function (e) {
         if (e.target !== search) dropdown.style.display = 'none';
     });
+
+    // Add event listeners for form validation
+    if (appDateInput) appDateInput.addEventListener('change', validateForm);
+    if (appTimeInput) appTimeInput.addEventListener('change', validateForm);
+    if (timeZoneSelect) timeZoneSelect.addEventListener('change', validateForm);
+    if (doctorSelect) doctorSelect.addEventListener('change', validateForm);
+
+    // Initial validation
+    validateForm();
+
+    // Initial validation
+    validateForm();
 });
 </script>

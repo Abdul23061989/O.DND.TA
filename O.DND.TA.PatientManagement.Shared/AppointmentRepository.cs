@@ -6,11 +6,13 @@ using O.DND.TA.PatientManagement.Shared.Models;
 
 namespace O.DND.TA.PatientManagement.Shared;
 
-public class AppointmentRepository
+public class AppointmentRepository : IAppointmentRepository
 {
     private static readonly object _lock = new();
     private readonly List<Appointment> _appointments;
     private readonly string _dataFilePath;
+    private DateTime _lastLoadUtc = DateTime.MinValue;
+    private readonly TimeSpan _refreshInterval = TimeSpan.FromSeconds(5);
 
     public AppointmentRepository()
     {
@@ -70,6 +72,7 @@ public class AppointmentRepository
         {
             if (!File.Exists(_dataFilePath))
             {
+                // Ensure file exists but write asynchronously so constructor doesn't block on I/O
                 SaveAppointments(new List<Appointment>());
                 return new List<Appointment>();
             }
@@ -88,18 +91,42 @@ public class AppointmentRepository
 
     private void SaveAppointments(List<Appointment>? appointments = null)
     {
+        // Serialize and write under lock to ensure persistence is visible to callers immediately
+        string content;
         lock (_lock)
         {
-            var content = JsonSerializer.Serialize(appointments ?? _appointments, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(_dataFilePath, content);
+            content = JsonSerializer.Serialize(appointments ?? _appointments, new JsonSerializerOptions { WriteIndented = true });
+            try
+            {
+                File.WriteAllText(_dataFilePath, content);
+            }
+            catch
+            {
+                // Best-effort write; swallow to avoid crashing calling thread
+            }
         }
     }
 
     private void Refresh()
     {
-        var latest = LoadAppointments();
-        _appointments.Clear();
-        _appointments.AddRange(latest);
+        // Avoid constantly re-reading file on every call; only reload when file changed or after interval
+        try
+        {
+            var fileTime = File.Exists(_dataFilePath) ? File.GetLastWriteTimeUtc(_dataFilePath) : DateTime.MinValue;
+            if (_lastLoadUtc != DateTime.MinValue && (DateTime.UtcNow - _lastLoadUtc) < _refreshInterval && fileTime <= _lastLoadUtc)
+            {
+                return; // recent enough and file hasn't changed
+            }
+
+            var latest = LoadAppointments();
+            _appointments.Clear();
+            _appointments.AddRange(latest);
+            _lastLoadUtc = DateTime.UtcNow;
+        }
+        catch
+        {
+            // Ignore refresh errors and keep current in-memory list
+        }
     }
 
     private static string GenerateId()

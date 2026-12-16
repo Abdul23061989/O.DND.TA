@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Send OTP";
+}
+
+<h2>Send OTP</h2>
+
+<form method="post" asp-action="SendOtp">
+    <div>
+        <label>Phone or Username</label>
+        <input name="identifier" />
+    </div>
+    <button type="submit">Send OTP</button>
+</form>
+
+@if(ViewBag.Error != null){
+    <div style="color:red">@ViewBag.Error</div>
+}

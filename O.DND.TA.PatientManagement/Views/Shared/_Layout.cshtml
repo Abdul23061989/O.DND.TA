@@ -1,4 +1,5 @@
 @inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,13 +9,32 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <link rel="stylesheet" href="/css/site.css" />
+@{
+    var primaryColor = HttpContextAccessor.HttpContext?.Session.GetString("PrimaryColor") ?? "#2ec4b6";
+    var headerBgColor = HttpContextAccessor.HttpContext?.Session.GetString("HeaderBgColor") ?? primaryColor;
+    var headerTextColor = HttpContextAccessor.HttpContext?.Session.GetString("HeaderTextColor") ?? "#ffffff";
+    var contrastTextColor = HttpContextAccessor.HttpContext?.Session.GetString("ContrastTextColor") ?? "#ffffff";
+}
+    <style>
+        :root {
+            --primary: @primaryColor;
+            --header-bg: @headerBgColor;
+            --header-text: @headerTextColor;
+            --contrast-text: @contrastTextColor;
+        }
+    </style>
 </head>
-<body class="app-body">
-    @{
-        var loggedInUser = HttpContextAccessor.HttpContext?.Session.GetString("User");
-        var ctrl = ViewContext.RouteData.Values["controller"]?.ToString()?.ToLower() ?? "";
-        bool isPatientArea = ctrl == "patient" || ctrl == "patients";
-    }
+@{
+    var theme = HttpContextAccessor.HttpContext?.Session.GetString("Theme") ?? "light";
+    var loggedInUser = HttpContextAccessor.HttpContext?.Session.GetString("User");
+    var profileImageUrl = HttpContextAccessor.HttpContext?.Session.GetString("ProfileImageUrl") ?? "/images/default-profile.svg";
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString()?.ToLower() ?? "";
+    bool isPatientArea = ctrl == "patient" || ctrl == "patients";
+    var bodyClass = theme == "dark" ? "app-body dark-theme" : "app-body";
+    var patientPortalUrl = Environment.GetEnvironmentVariable("PatientPortalUrl") ?? Configuration["PatientPortalUrl"] ?? "http://localhost:5005/";
+    // No fallback to internal route, as this is an external link
+}
+<body class="@bodyClass">
     <header class="app-header">
         <div class="header-left">
             <div class="brand">
@@ -24,9 +44,21 @@
         <div class="header-right">
             @if (!string.IsNullOrEmpty(loggedInUser))
             {
-                <span class="user-badge">Logged in as <strong>@loggedInUser</strong></span>
-                <a class="settings-btn" href="#" title="Settings"><i class="fas fa-cog"></i></a>
-                <a class="logout-link" href="/Login/Logout" onclick="return confirm('Are you sure you want to logout?');"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                <div class="header-clock" id="headerClock"></div>
+                <span class="user-badge"><strong>@loggedInUser</strong></span>
+                <div class="profile-dropdown-wrapper">
+                    <button class="profile-pic-btn" id="profilePicBtn" title="User Menu" data-profile-url="@profileImageUrl">
+                        <img id="profileImage" src="@profileImageUrl" alt="Profile" class="profile-pic" />
+                    </button>
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <a href="/Settings" class="dropdown-item">
+                            <i class="fas fa-cog"></i> <span>Settings</span>
+                        </a>
+                        <a href="/Login/Logout" class="dropdown-item logout-item" onclick="return confirm('Are you sure you want to logout?');">
+                            <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                        </a>
+                    </div>
+                </div>
             }
         </div>
     </header>
@@ -36,24 +68,21 @@
         {
             <aside class="app-sidebar" id="appSidebar">
                 <nav class="sidebar-nav">
+                    <button id="sidebarToggle" class="sidebar-toggle-btn" title="Toggle Sidebar">
+                        <i class="fas fa-bars"></i>
+                        <span class="toggle-symbol" id="toggleSymbol">&lt;</span>
+                    </button>
                     <a href="/" class="@(ctrl == "home" ? "active" : "")"><i class="fas fa-home"></i> <span>Dashboard</span></a>
                     <a href="/Patients" class="@(isPatientArea ? "active" : "")"><i class="fas fa-users"></i> <span>Patients</span></a>
                     <a href="/Appointments" class="@(ctrl == "appointments" ? "active" : "")"><i class="fas fa-calendar-check"></i> <span>Appointments</span></a>
                     <a href="/Doctors" class="@(ctrl == "doctors" ? "active" : "")"><i class="fas fa-user-md"></i> <span>Doctors</span></a>
                     <div class="sidebar-divider"></div>
-                    <a href="#"><i class="fas fa-pills"></i> <span>Pharmacy Portal</span></a>
-                    <a href="#"><i class="fas fa-chart-line"></i> <span>Reports Portal</span></a>
-                    <a href="#"><i class="fas fa-file-invoice-dollar"></i> <span>Billing Portal</span></a>
+                    <a href="@Url.Action("Index", "Pharmacy")" target="_blank"><i class="fas fa-pills"></i> <span>Pharmacy Portal <i class="fas fa-external-link-alt"></i></span></a>
+                    <a href="@Url.Action("Index", "Reports")" target="_blank"><i class="fas fa-chart-line"></i> <span>Reports Portal <i class="fas fa-external-link-alt"></i></span></a>
+                    <a href="@Url.Action("Index", "Billing")" target="_blank"><i class="fas fa-file-invoice-dollar"></i> <span>Billing Portal <i class="fas fa-external-link-alt"></i></span></a>
+                    <a href="@patientPortalUrl" target="_blank" class="patient-portal-link"><i class="fas fa-stethoscope"></i> <span>Patients Portal <i class="fas fa-external-link-alt"></i></span></a>
                 </nav>
                 <div class="sidebar-bottom">
-                    <a class="sidebar-nav-logout" href="/Login/Logout" onclick="return confirm('Are you sure you want to logout?');" style="display:flex; align-items:center; gap:0.5rem; padding:0.6rem 1.25rem; color:#f87171; text-decoration:none; font-size:0.9rem; font-weight:600; border-radius:10px; transition:background 0.2s; margin-bottom:4px;">
-                        <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
-                    </a>
-                    <div class="sidebar-clock" id="sidebarClock"></div>
-                    <button id="sidebarToggle" class="sidebar-toggle-btn">
-                        <i class="fas fa-chevron-left" id="toggleIcon"></i>
-                        <span class="toggle-label">Collapse</span>
-                    </button>
                 </div>
             </aside>
         }
@@ -66,31 +95,68 @@
     <script>
         document.addEventListener("DOMContentLoaded", function () {
 
-            // ── Sidebar Toggle ──────────────────────────────────────────
-            var sidebar = document.getElementById("appSidebar");
-            var toggleBtn = document.getElementById("sidebarToggle");
-            var toggleIcon = document.getElementById("toggleIcon");
-            var toggleLabel = document.querySelector(".toggle-label");
-            if (toggleBtn && sidebar) {
-                toggleBtn.addEventListener('click', function () {
-                    sidebar.classList.toggle('collapsed');
-                    var collapsed = sidebar.classList.contains('collapsed');
-                    if (toggleIcon) toggleIcon.className = collapsed ? 'fas fa-chevron-right' : 'fas fa-chevron-left';
-                    if (toggleLabel) toggleLabel.style.display = collapsed ? 'none' : '';
+            // ── Profile Dropdown ────────────────────────────────────────
+            var profileBtn = document.getElementById("profilePicBtn");
+            var profileDropdown = document.getElementById("profileDropdown");
+            if (profileBtn && profileDropdown) {
+                profileBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    profileDropdown.classList.toggle('show');
+                });
+                document.addEventListener('click', function (e) {
+                    if (!e.target.closest('.profile-dropdown-wrapper')) {
+                        profileDropdown.classList.remove('show');
+                    }
                 });
             }
 
-            // ── Live Clock (IST) in sidebar ────────────────────────────
-            var clockEl = document.getElementById("sidebarClock");
-            function updateClock() {
-                if (!clockEl) return;
+            // ── Live Clock (IST) in header ──────────────────────────────
+            var headerClockEl = document.getElementById("headerClock");
+            function updateHeaderClock() {
+                if (!headerClockEl) return;
                 var now = new Date();
                 var t = now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-                var d = now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-                clockEl.innerHTML = '<i class="far fa-clock" style="margin-right:4px;"></i><em>' + t + '</em><br><em>' + d + ' (IST)</em>';
+                var d = now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata', month: 'short', day: 'numeric', year: 'numeric' });
+                headerClockEl.innerHTML = '<i class="far fa-clock"></i> ' + t + ' | ' + d;
             }
-            setInterval(updateClock, 1000);
-            updateClock();
+            setInterval(updateHeaderClock, 1000);
+            updateHeaderClock();
+
+            // ── Load profile image from session storage ──────────────────
+            var profileBtn = document.getElementById('profilePicBtn');
+            var profileImageUrl = sessionStorage.getItem('profileImageUrl');
+            if (!profileImageUrl && profileBtn) {
+                // Get from data attribute if not in sessionStorage
+                profileImageUrl = profileBtn.getAttribute('data-profile-url');
+                if (profileImageUrl && profileImageUrl !== '/images/default-profile.svg') {
+                    sessionStorage.setItem('profileImageUrl', profileImageUrl);
+                }
+            }
+            if (profileImageUrl) {
+                var profileImg = document.getElementById('profileImage');
+                if (profileImg) profileImg.src = profileImageUrl;
+            }
+
+            // ── Sidebar Toggle ──────────────────────────────────────────
+            var sidebar = document.getElementById("appSidebar");
+            var toggleBtn = document.getElementById("sidebarToggle");
+            var toggleSymbol = document.getElementById("toggleSymbol");
+            if (toggleBtn && sidebar) {
+                var storedCollapsed = localStorage.getItem('patientManagementSidebarCollapsed');
+                if (storedCollapsed === 'true') {
+                    sidebar.classList.add('collapsed');
+                } else {
+                    sidebar.classList.remove('collapsed');
+                }
+                if (toggleSymbol) toggleSymbol.textContent = sidebar.classList.contains('collapsed') ? '>' : '<';
+
+                toggleBtn.addEventListener('click', function () {
+                    sidebar.classList.toggle('collapsed');
+                    var collapsed = sidebar.classList.contains('collapsed');
+                    localStorage.setItem('patientManagementSidebarCollapsed', collapsed.toString());
+                    if (toggleSymbol) toggleSymbol.textContent = collapsed ? '>' : '<';
+                });
+            }
 
             // ── Auto-dismiss alerts (15s) + X button ──────────────────
             function dismissEl(el) {
@@ -143,12 +209,21 @@
                 });
             });
 
-            // Future date pickers (appointment dates)
+            // Future date pickers (appointment dates) - MODIFIED: Only list for year select, no up/down
             document.querySelectorAll("[data-fp-mode='future']").forEach(function (el) {
                 flatpickr(el, {
                     dateFormat: "Y-m-d", minDate: "today",
-                    onReady: function (d, s, fp) { addYearSelect(fp, curYear, curYear + 10); },
-                    onOpen:  function (d, s, fp) { addYearSelect(fp, curYear, curYear + 10); },
+                    onReady: function (d, s, fp) { 
+                        addYearSelect(fp, curYear, curYear + 10);
+                        // Remove up/down arrows from year input
+                        var yInput = fp.calendarContainer.querySelector('.numInput.cur-year');
+                        if (yInput) yInput.style.display = 'none';
+                    },
+                    onOpen:  function (d, s, fp) { 
+                        addYearSelect(fp, curYear, curYear + 10);
+                        var yInput = fp.calendarContainer.querySelector('.numInput.cur-year');
+                        if (yInput) yInput.style.display = 'none';
+                    },
                     onYearChange: function (d, s, fp) { syncYear(fp); }
                 });
             });

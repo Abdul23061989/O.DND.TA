@@ -1,0 +1,187 @@
+@model O.DND.TA.PatientManagement.Shared.Models.Patient
+
+@{
+    ViewData["Title"] = "Patient Dashboard";
+}
+
+<div class="page-card">
+    <div class="page-header">
+        <div class="page-header-title-row">
+            <h2><i class="fas fa-user-circle"></i> My Profile</h2>
+            <a class="btn btn-secondary" href="@Url.Action("Logout", "PatientPortal")"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+        <p>Welcome to your patient profile dashboard.</p>
+    </div>
+
+    <div class="patient-profile">
+        <div class="profile-section">
+            <h3 style="color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 0.75rem; margin-bottom: 1rem;">
+                <i class="fas fa-user"></i> Personal Information
+            </h3>
+            <div class="profile-grid">
+                <div class="profile-field">
+                    <label>Full Name</label>
+                    <p>@Model.FirstName @Model.LastName</p>
+                </div>
+                <div class="profile-field">
+                    <label>CUPID</label>
+                    <p>@Model.Id</p>
+                </div>
+                <div class="profile-field">
+                    <label>Date of Birth</label>
+                    <p>@Model.DateOfBirth.ToString("MMM dd, yyyy")</p>
+                </div>
+                <div class="profile-field">
+                    <label>Age</label>
+                    <p>@Model.Age years</p>
+                </div>
+                <div class="profile-field">
+                    <label>Gender</label>
+                    <p>@Model.Gender</p>
+                </div>
+                <div class="profile-field">
+                    <label>Email</label>
+                    <p>@(string.IsNullOrEmpty(Model.Email) ? "Not provided" : Model.Email)</p>
+                </div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Occupation) || !string.IsNullOrEmpty(Model.MaritalStatus))
+        {
+            <div class="profile-section">
+                <h3 style="color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 0.75rem; margin-bottom: 1rem;">
+                    <i class="fas fa-briefcase"></i> Additional Information
+                </h3>
+                <div class="profile-grid">
+                    @if (!string.IsNullOrEmpty(Model.Occupation))
+                    {
+                        <div class="profile-field">
+                            <label>Occupation</label>
+                            <p>@Model.Occupation</p>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.MaritalStatus))
+                    {
+                        <div class="profile-field">
+                            <label>Marital Status</label>
+                            <p>@Model.MaritalStatus</p>
+                        </div>
+                    }
+                    @if (Model.NumberOfChildren > 0)
+                    {
+                        <div class="profile-field">
+                            <label>Number of Children</label>
+                            <p>@Model.NumberOfChildren</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.AddressStreet1) || !string.IsNullOrEmpty(Model.AddressCity))
+        {
+            <div class="profile-section">
+                <h3 style="color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 0.75rem; margin-bottom: 1rem;">
+                    <i class="fas fa-map-location-dot"></i> Address
+                </h3>
+                <div class="profile-grid">
+                    @if (!string.IsNullOrEmpty(Model.AddressStreet1))
+                    {
+                        <div class="profile-field" style="grid-column: 1 / -1;">
+                            <label>Street Address</label>
+                            <p>@Model.AddressStreet1 @if (!string.IsNullOrEmpty(Model.AddressStreet2)) { <span>- @Model.AddressStreet2</span> }</p>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.AddressCity))
+                    {
+                        <div class="profile-field">
+                            <label>City</label>
+                            <p>@Model.AddressCity</p>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.AddressState))
+                    {
+                        <div class="profile-field">
+                            <label>State</label>
+                            <p>@Model.AddressState</p>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.AddressPincode))
+                    {
+                        <div class="profile-field">
+                            <label>Pincode</label>
+                            <p>@Model.AddressPincode</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.InsuranceCompanyName) || !string.IsNullOrEmpty(Model.InsurancePolicyNumber))
+        {
+            <div class="profile-section">
+                <h3 style="color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 0.75rem; margin-bottom: 1rem;">
+                    <i class="fas fa-shield"></i> Insurance Information
+                </h3>
+                <div class="profile-grid">
+                    @if (!string.IsNullOrEmpty(Model.InsuranceCompanyName))
+                    {
+                        <div class="profile-field">
+                            <label>Insurance Company</label>
+                            <p>@Model.InsuranceCompanyName</p>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.InsurancePolicyNumber))
+                    {
+                        <div class="profile-field">
+                            <label>Policy Number</label>
+                            <p>@Model.InsurancePolicyNumber</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.EmergencyContactFirstName) || !string.IsNullOrEmpty(Model.RelationshipWithPatient))
+        {
+            <div class="profile-section">
+                <h3 style="color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 0.75rem; margin-bottom: 1rem;">
+                    <i class="fas fa-phone"></i> Emergency Contact
+                </h3>
+                <div class="profile-grid">
+                    @if (!string.IsNullOrEmpty(Model.EmergencyContactFirstName))
+                    {
+                        <div class="profile-field">
+                            <label>Contact Name</label>
+                            <p>@Model.EmergencyContactFirstName @Model.EmergencyContactLastName</p>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.RelationshipWithPatient))
+                    {
+                        <div class="profile-field">
+                            <label>Relationship</label>
+                            <p>@Model.RelationshipWithPatient</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+.patient-profile { margin-top: 1.5rem; }
+.profile-section { margin-bottom: 2rem; padding: 1.5rem; background: #f8fafc; border-radius: 12px; }
+.profile-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+}
+.profile-field { display: flex; flex-direction: column; }
+.profile-field label {
+    font-size: 0.85rem; font-weight: 700; color: var(--primary);
+    margin-bottom: 0.35rem; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.profile-field p {
+    margin: 0; color: var(--text); font-size: 1rem;
+}
+</style>

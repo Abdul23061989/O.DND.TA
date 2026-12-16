@@ -117,15 +117,28 @@
                         <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
                             @if (appointment.Status == "CANCELLED")
                             {
-                                <a class="btn btn-secondary" href="@Url.Action("Edit", "Appointments", new { id = appointment.Id })">Re-Schedule</a>
+                                <a class="btn btn-secondary" href="@Url.Action("Edit", "Appointments", new { id = appointment.Id })"><i class="fas fa-redo"></i> Re-Schedule</a>
+                                <form method="post" asp-action="PermanentlyDelete" asp-controller="Appointments" asp-route-id="@appointment.Id"
+                                      onsubmit="return confirm('Permanently delete this appointment? This action cannot be undone.');"
+                                      style="display:inline; margin:0; padding:0;">
+                                    <button type="submit" class="btn btn-remove"><i class="fas fa-trash"></i> Delete</button>
+                                </form>
                             }
                             else if (!isConsulted)
                             {
-                                <a class="btn btn-secondary" href="@Url.Action("Edit", "Appointments", new { id = appointment.Id })">Edit</a>
+                                <a class="btn btn-secondary" href="@Url.Action("Edit", "Appointments", new { id = appointment.Id })"><i class="fas fa-edit"></i> Edit</a>
                                 <form method="post" asp-action="Delete" asp-controller="Appointments" asp-route-id="@appointment.Id"
                                       onsubmit="return confirm('Cancel this appointment?');"
                                       style="display:inline; margin:0; padding:0;">
-                                    <button type="submit" class="btn btn-remove">Cancel</button>
+                                    <button type="submit" class="btn btn-remove"><i class="fas fa-ban"></i> Cancel</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form method="post" asp-action="Delete" asp-controller="Appointments" asp-route-id="@appointment.Id"
+                                      onsubmit="return confirm('Mark this consulted appointment as cancelled?');"
+                                      style="display:inline; margin:0; padding:0;">
+                                    <button type="submit" class="btn btn-remove"><i class="fas fa-ban"></i> Cancel</button>
                                 </form>
                             }
                         </div>

@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Send OTP";
+}
+
+<div class="page-card">
+    <div class="page-header">
+        <h2>Login with OTP</h2>
+        <p>Enter your CUPID or mobile number to receive an OTP</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ViewBag.Error as string))
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+
+    <form method="post" asp-action="SendOtp">
+        <div class="form-group">
+            <label>CUPID or Mobile Number <span style="color:#ef476f;">*</span></label>
+            <input name="identifier" type="text" placeholder="Enter your CUPID or mobile number" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Send OTP</button>
+    </form>
+
+    <div class="mt-3">
+        <a href="/Login" class="btn btn-secondary">Back to Login</a>
+    </div>
+</div>

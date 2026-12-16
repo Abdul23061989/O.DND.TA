@@ -21,6 +21,12 @@
             <p class="tile-value">@patientCount</p>
         </div>
     </a>
+    <a href="@Url.Action("Index", "Appointments")" style="text-decoration:none; flex:1; min-width:220px;">
+        <div class="summary-card total-card" style="margin-top:0; transition:transform 0.2s,box-shadow 0.2s;">
+            <h3><i class="fas fa-user-clock" style="color:var(--accent);"></i> Patients With Appointments</h3>
+            <p class="tile-value">@ViewBag.ScheduledPatientCount</p>
+        </div>
+    </a>
     <a href="@Url.Action("Index", "Appointments", new { filterOptions = "today" })" style="text-decoration:none; flex:1; min-width:220px;">
         <div class="summary-card total-card" style="margin-top:0; transition:transform 0.2s,box-shadow 0.2s;">
             <h3><i class="fas fa-calendar-day" style="color:var(--accent);"></i> Appointments Today</h3>

@@ -1,0 +1,154 @@
+@model O.DND.TA.PatientManagement.Shared.Models.Patient
+
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success"><strong>✓</strong> @TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="error-message">@TempData["Error"]</div>
+}
+
+<div class="page-card">
+    <div class="page-header">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+            <div style="width: 80px; height: 80px; border-radius: 50%; overflow: hidden; border: 3px solid var(--primary); display: flex; align-items: center; justify-content: center; background: #f0f0f0;">
+                <img src="@ViewBag.ProfileImageUrl" alt="Profile" style="width: 100%; height: 100%; object-fit: cover;" />
+            </div>
+            <div>
+                <h2 style="margin: 0; color: var(--primary);">My Profile</h2>
+                <p style="margin: 0.25rem 0 0; color: #6b7280;">CUPID: @Model.Id</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Personal Information Section -->
+    <details class="settings-section">
+        <summary>
+            <h3 style="margin: 0;"><i class="fas fa-user"></i> Personal Information</h3>
+            <i class="fas fa-chevron-down" style="float: right; transition: transform 0.3s;"></i>
+        </summary>
+        <div style="padding-left: 1rem; margin-top: 1rem;">
+            <div class="form-row">
+                <div class="form-group half-width">
+                    <label>First Name</label>
+                    <input type="text" value="@Model.FirstName" readonly style="background: #f0f0f0;" />
+                </div>
+                <div class="form-group half-width">
+                    <label>Last Name</label>
+                    <input type="text" value="@Model.LastName" readonly style="background: #f0f0f0;" />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group half-width">
+                    <label>Date of Birth</label>
+                    <input type="text" value="@Model.DateOfBirth.ToString("dd/MM/yyyy")" readonly style="background: #f0f0f0;" />
+                </div>
+                <div class="form-group half-width">
+                    <label>Gender</label>
+                    <input type="text" value="@Model.Gender" readonly style="background: #f0f0f0;" />
+                </div>
+            </div>
+        </div>
+    </details>
+
+    <!-- Contact Information Section -->
+    <details class="settings-section">
+        <summary>
+            <h3 style="margin: 0;"><i class="fas fa-envelope"></i> Contact Information</h3>
+            <i class="fas fa-chevron-down" style="float: right; transition: transform 0.3s;"></i>
+        </summary>
+        <div style="padding-left: 1rem; margin-top: 1rem;">
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="text" value="@Model.Email" readonly style="background: #f0f0f0;" />
+            </div>
+            <div class="form-group">
+                <label>Mobile Number</label>
+                <input type="text" value="@(Model.CountryCode ?? "+91") @Model.PhoneNumber" readonly style="background: #f0f0f0;" />
+            </div>
+        </div>
+    </details>
+
+    <!-- Address Information Section -->
+    <details class="settings-section">
+        <summary>
+            <h3 style="margin: 0;"><i class="fas fa-map-marker-alt"></i> Address</h3>
+            <i class="fas fa-chevron-down" style="float: right; transition: transform 0.3s;"></i>
+        </summary>
+        <div style="padding-left: 1rem; margin-top: 1rem;">
+            <div class="form-group">
+                <label>Street Address</label>
+                <input type="text" value="@Model.AddressStreet1" readonly style="background: #f0f0f0;" />
+            </div>
+            <div class="form-row">
+                <div class="form-group half-width">
+                    <label>City</label>
+                    <input type="text" value="@Model.AddressCity" readonly style="background: #f0f0f0;" />
+                </div>
+                <div class="form-group half-width">
+                    <label>State</label>
+                    <input type="text" value="@Model.AddressState" readonly style="background: #f0f0f0;" />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group half-width">
+                    <label>Postal Code</label>
+                    <input type="text" value="@Model.AddressPincode" readonly style="background: #f0f0f0;" />
+                </div>
+                <div class="form-group half-width">
+                    <label>Country</label>
+                    <input type="text" value="@Model.Country" readonly style="background: #f0f0f0;" />
+                </div>
+            </div>
+        </div>
+    </details>
+
+    <!-- Identification Section -->
+    <details class="settings-section">
+        <summary>
+            <h3 style="margin: 0;"><i class="fas fa-id-card"></i> Identification</h3>
+            <i class="fas fa-chevron-down" style="float: right; transition: transform 0.3s;"></i>
+        </summary>
+        <div style="padding-left: 1rem; margin-top: 1rem;">
+            <div class="form-row">
+                <div class="form-group half-width">
+                    <label>ID Type</label>
+                    <input type="text" value="@Model.IdType" readonly style="background: #f0f0f0;" />
+                </div>
+                <div class="form-group half-width">
+                    <label>ID Number</label>
+                    <input type="text" value="@Model.IdentificationNumber" readonly style="background: #f0f0f0;" />
+                </div>
+            </div>
+        </div>
+    </details>
+
+    <!-- Insurance Section -->
+    <details class="settings-section">
+        <summary>
+            <h3 style="margin: 0;"><i class="fas fa-shield"></i> Insurance</h3>
+            <i class="fas fa-chevron-down" style="float: right; transition: transform 0.3s;"></i>
+        </summary>
+        <div style="padding-left: 1rem; margin-top: 1rem;">
+            <div class="form-row">
+                <div class="form-group half-width">
+                    <label>Insurance Company</label>
+                    <input type="text" value="@Model.InsuranceCompanyName" readonly style="background: #f0f0f0;" />
+                </div>
+                <div class="form-group half-width">
+                    <label>Policy Number</label>
+                    <input type="text" value="@Model.InsurancePolicyNumber" readonly style="background: #f0f0f0;" />
+                </div>
+            </div>
+        </div>
+    </details>
+</div>
+
+<style>
+    details[open] summary i { transform: rotate(180deg); }
+</style>

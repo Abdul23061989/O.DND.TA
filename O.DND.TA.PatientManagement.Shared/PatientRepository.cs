@@ -7,7 +7,7 @@ using O.DND.TA.PatientManagement.Shared.Models;
 
 namespace O.DND.TA.PatientManagement.Shared;
 
-public class PatientRepository
+public class PatientRepository : IPatientRepository
 {
     private static readonly object _lock = new();
     private readonly List<Patient> _patients;
@@ -71,9 +71,31 @@ public class PatientRepository
         existing.Gender = patient.Gender;
         existing.IdType = patient.IdType;
         existing.IdentificationNumber = patient.IdentificationNumber;
-        existing.ParentGuardianFirstName = patient.ParentGuardianFirstName;
-        existing.ParentGuardianLastName = patient.ParentGuardianLastName;
+        
+        // New fields
+        existing.Email = patient.Email;
+        existing.Occupation = patient.Occupation;
+        
+        // Address fields
+        existing.AddressStreet1 = patient.AddressStreet1;
+        existing.AddressStreet2 = patient.AddressStreet2;
+        existing.AddressCity = patient.AddressCity;
+        existing.AddressState = patient.AddressState;
+        existing.AddressPincode = patient.AddressPincode;
+        
+        // Personal info
+        existing.MaritalStatus = patient.MaritalStatus;
+        existing.NumberOfChildren = patient.NumberOfChildren;
+        
+        // Insurance
+        existing.InsuranceCompanyName = patient.InsuranceCompanyName;
+        existing.InsurancePolicyNumber = patient.InsurancePolicyNumber;
+        
+        // Emergency Contact Details
+        existing.EmergencyContactFirstName = patient.EmergencyContactFirstName;
+        existing.EmergencyContactLastName = patient.EmergencyContactLastName;
         existing.RelationshipWithPatient = patient.RelationshipWithPatient;
+        
         SavePatients();
     }
 
@@ -94,8 +116,8 @@ public class PatientRepository
             {
                 var initialPatients = new List<Patient>
                 {
-                    new Patient { Id = "A1B2C3D4-M3N4O5P6", FirstName = "Alice", LastName = "Johnson", DateOfBirth = new DateOnly(1988, 1, 1), Gender = "Female", IdType = "Passport", IdentificationNumber = "P123456", ParentGuardianFirstName = "John", ParentGuardianLastName = "Johnson", RelationshipWithPatient = "Father" },
-                    new Patient { Id = "E5F6G7H8-Q7R8S9T0", FirstName = "Miguel", LastName = "Santos", DateOfBirth = new DateOnly(1972, 1, 1), Gender = "Male", IdType = "Aadhar", IdentificationNumber = "123456789012" }
+                    new Patient { Id = "100000000001", FirstName = "Alice", LastName = "Johnson", DateOfBirth = new DateOnly(1988, 1, 1), Gender = "Female", IdType = "Passport", IdentificationNumber = "P123456", CountryCode = "+1", PhoneNumber = "1234567890", ParentGuardianFirstName = "John", ParentGuardianLastName = "Johnson", RelationshipWithPatient = "Father" },
+                    new Patient { Id = "100000000002", FirstName = "Miguel", LastName = "Santos", DateOfBirth = new DateOnly(1972, 1, 1), Gender = "Male", IdType = "Aadhar", IdentificationNumber = "123456789012", CountryCode = "+91", PhoneNumber = "9876543210" }
                 };
 
                 SavePatients(initialPatients);
@@ -136,10 +158,9 @@ public class PatientRepository
 
     private static string GenerateId()
     {
-        const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        const string chars = "0123456789";
         var random = new Random();
-        var part1 = new string(Enumerable.Range(0, 8).Select(_ => chars[random.Next(chars.Length)]).ToArray());
-        var part2 = new string(Enumerable.Range(0, 8).Select(_ => chars[random.Next(chars.Length)]).ToArray());
-        return $"{part1}-{part2}";
+        var id = new string(Enumerable.Range(0, 12).Select(_ => chars[random.Next(chars.Length)]).ToArray());
+        return id;
     }
 }

@@ -7,10 +7,10 @@ namespace O.DND.TA.PatientManagement.Controllers;
 public class HomeController : Controller
 {
     private readonly PatientApiClient _apiClient;
-    private readonly AppointmentRepository _appointmentRepository;
+    private readonly O.DND.TA.PatientManagement.Shared.IAppointmentRepository _appointmentRepository;
     private readonly ILogger<HomeController> _logger;
 
-    public HomeController(PatientApiClient apiClient, AppointmentRepository appointmentRepository, ILogger<HomeController> logger)
+    public HomeController(PatientApiClient apiClient, O.DND.TA.PatientManagement.Shared.IAppointmentRepository appointmentRepository, ILogger<HomeController> logger)
     {
         _apiClient = apiClient;
         _appointmentRepository = appointmentRepository;
@@ -30,9 +30,13 @@ public class HomeController : Controller
 
         var patients = await _apiClient.GetAllAsync();
         var appointments = _appointmentRepository.GetAll();
-        ViewBag.TotalAppointments = appointments.Count();
-        ViewBag.AppointmentsToday = appointments.Count(a => a.AppointmentDateTime.Date == DateTime.Today && a.Status != "CANCELLED");
-        ViewBag.TotalAppointments = appointments.Count();
+        ViewBag.TotalAppointments = appointments.Count(a => !string.Equals(a.Status, "CANCELLED", StringComparison.OrdinalIgnoreCase) && !string.Equals(a.Status, "DELETED", StringComparison.OrdinalIgnoreCase));
+        ViewBag.AppointmentsToday = appointments.Count(a => a.AppointmentDateTime.Date == DateTime.Today && !string.Equals(a.Status, "CANCELLED", StringComparison.OrdinalIgnoreCase) && !string.Equals(a.Status, "DELETED", StringComparison.OrdinalIgnoreCase));
+        ViewBag.ScheduledPatientCount = appointments
+            .Where(a => !string.Equals(a.Status, "CANCELLED", StringComparison.OrdinalIgnoreCase) && !string.Equals(a.Status, "DELETED", StringComparison.OrdinalIgnoreCase) && a.AppointmentDateTime.Date >= DateTime.Today)
+            .Select(a => a.PatientId)
+            .Distinct()
+            .Count();
         ViewBag.Patients = patients;
 
         return View(patients);

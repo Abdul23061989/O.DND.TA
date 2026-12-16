@@ -18,7 +18,7 @@
         <div asp-validation-summary="ModelOnly" class="error-message"></div>
     }
 
-    <form method="post" asp-action="Edit" id="updateDoctorForm">
+    <form method="post" asp-action="Edit" id="updateDoctorForm" enctype="multipart/form-data">
         <input type="hidden" asp-for="Id" />
         <div class="form-row">
             <div class="form-group half-width">
@@ -29,6 +29,20 @@
                 <label asp-for="LastName">Last Name <span style="color:#ef476f;">*</span></label>
                 <input asp-for="LastName" required />
             </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label>Profile Picture</label>
+                @if (!string.IsNullOrEmpty(Model.ProfileImageUrl))
+                {
+                    <div style="margin-bottom: 1rem;">
+                        <img src="@Model.ProfileImageUrl" alt="Doctor Profile" style="max-width: 150px; max-height: 150px; border-radius: 8px; border: 2px solid #e2e8f0;" />
+                    </div>
+                }
+                <input type="file" id="profileImageFile" name="profileImageFile" accept="image/*" />
+                <small style="color:#6b7280; margin-top:0.35rem; display:block;">Optional: JPG, PNG, GIF (Max 5MB) - Leave empty to keep current picture</small>
+            </div>
+            <div style="flex: 1 1 220px;"></div>
         </div>
         <div class="form-row">
             <div class="form-group half-width">
@@ -63,6 +77,20 @@
                 <option value="Female">Female</option>
                 <option value="Other">Other</option>
             </select>
+        </div>
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label asp-for="LicenseNumber">Doctor Practice License Registration <span style="color:#ef476f;">*</span></label>
+                <input asp-for="LicenseNumber" required />
+            </div>
+            <div class="form-group half-width">
+                <label asp-for="DoctorType">Doctor Type <span style="color:#ef476f;">*</span></label>
+                <select asp-for="DoctorType" required>
+                    <option value="">Select Doctor Type</option>
+                    <option value="Resident">Resident</option>
+                    <option value="Guest">Guest</option>
+                </select>
+            </div>
         </div>
 
         <button type="submit" class="btn btn-primary" id="updateBtn" disabled><i class="fas fa-save"></i> Update</button>

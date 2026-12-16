@@ -7,7 +7,7 @@ using O.DND.TA.PatientManagement.Shared.Models;
 
 namespace O.DND.TA.PatientManagement.Shared;
 
-public class DoctorRepository
+public class DoctorRepository : IDoctorRepository
 {
     private static readonly object _lock = new();
     private readonly List<Doctor> _doctors;
@@ -71,6 +71,9 @@ public class DoctorRepository
         existing.Gender = doctor.Gender;
         existing.IdType = doctor.IdType;
         existing.IdentificationNumber = doctor.IdentificationNumber;
+        existing.LicenseNumber = doctor.LicenseNumber;
+        existing.DoctorType = doctor.DoctorType;
+        existing.ProfileImageUrl = doctor.ProfileImageUrl;
         SaveDoctors();
     }
 
@@ -89,11 +92,7 @@ public class DoctorRepository
         {
             if (!File.Exists(_dataFilePath))
             {
-                var initialDoctors = new List<Doctor>
-                {
-                    new Doctor { Id = "DOC-A1B2C3D4", FirstName = "Zubaida", LastName = "Mubeen", DateOfBirth = new DateOnly(1985, 5, 20), Gender = "Female", IdType = "Aadhar", IdentificationNumber = "654321098765" }
-                };
-
+                var initialDoctors = new List<Doctor>();
                 SaveDoctors(initialDoctors);
                 return initialDoctors;
             }

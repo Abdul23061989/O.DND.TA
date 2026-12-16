@@ -13,9 +13,9 @@
         <p>Fill in doctor details and submit to add the record.</p>
     </div>
 
-    @if (!string.IsNullOrEmpty(ViewBag.Message as string))
+    @if (!string.IsNullOrEmpty(TempData["Message"] as string))
     {
-        <div class="alert alert-success"><strong>✓</strong> @ViewBag.Message</div>
+        <div class="alert alert-success"><strong>✓</strong> @TempData["Message"]</div>
     }
 
     @if (ViewData.ModelState.ErrorCount > 0)
@@ -23,7 +23,7 @@
         <div asp-validation-summary="ModelOnly" class="error-message"></div>
     }
 
-    <form method="post" asp-action="Create" id="createDoctorForm">
+    <form method="post" asp-action="Create" id="createDoctorForm" enctype="multipart/form-data">
         <div class="form-row">
             <div class="form-group half-width">
                 <label asp-for="FirstName">First Name <span style="color:#ef476f;">*</span></label>
@@ -33,6 +33,14 @@
                 <label asp-for="LastName">Last Name <span style="color:#ef476f;">*</span></label>
                 <input asp-for="LastName" id="LastName" placeholder="Enter last name" required />
             </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label>Profile Picture</label>
+                <input type="file" id="profileImageFile" name="profileImageFile" accept="image/*" />
+                <small style="color:#6b7280; margin-top:0.35rem; display:block;">Optional: JPG, PNG, GIF (Max 5MB)</small>
+            </div>
+            <div style="flex: 1 1 220px;"></div>
         </div>
         <div class="form-row">
             <div class="form-group half-width">
@@ -67,6 +75,20 @@
                 <option value="Female">Female</option>
                 <option value="Other">Other</option>
             </select>
+        </div>
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label asp-for="LicenseNumber">Doctor Practice License Registration <span style="color:#ef476f;">*</span></label>
+                <input asp-for="LicenseNumber" id="LicenseNumber" placeholder="Enter license number" required />
+            </div>
+            <div class="form-group half-width">
+                <label asp-for="DoctorType">Doctor Type <span style="color:#ef476f;">*</span></label>
+                <select asp-for="DoctorType" required>
+                    <option value="">Select Doctor Type</option>
+                    <option value="Resident">Resident</option>
+                    <option value="Guest">Guest</option>
+                </select>
+            </div>
         </div>
 
         <button type="submit" class="btn btn-primary"><i class="fas fa-user-md"></i> Add Doctor</button>

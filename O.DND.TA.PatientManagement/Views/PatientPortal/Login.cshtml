@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = "Patient Login";
+}
+
+<div class="login-container">
+    <div class="page-header">
+        <div>
+            <h2>Patient Portal</h2>
+            <p>Enter your credentials to access the Patient Portal.</p>
+        </div>
+    </div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="error-message">@ViewBag.Error</div>
+    }
+
+    <form method="post">
+        <div class="form-group">
+            <label for="cupid">CUPID (Patient ID)</label>
+            <input type="text" id="cupid" name="cupid" placeholder="Enter your CUPID" required />
+        </div>
+        <div class="form-group">
+            <label for="mobileNumber">Mobile Number</label>
+            <input type="tel" id="mobileNumber" name="mobileNumber" placeholder="Enter your mobile number" required />
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Login</button>
+        <a href="@Url.Action("Index", "Home")" class="login-back-link"><i class="fas fa-arrow-left"></i> Back to Admin Portal</a>
+    </form>
+</div>
+
+<style>
+.login-back-link {
+    display: block; text-align: center; margin-top: 1rem;
+    color: #5b3b8a; font-weight: 600;
+    text-decoration: none; transition: color 0.2s;
+}
+.login-back-link:hover { color: #2e7ab7; }
+</style>
+
+@section Scripts {
+    <script>
+        document.body.className = "login-body";
+    </script>
+}
