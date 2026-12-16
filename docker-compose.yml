@@ -1,51 +1,36 @@
-version: '3.8'
 services:
-  redis:
-    image: redis:7-alpine
-    ports:
-      - '6379:6379'
-
-  patientmanagement-apphost:
-    build:
-      context: .
-      dockerfile: O.DND.TA.PatientManagement.AppHost/Dockerfile
-    depends_on:
-      - redis
-    environment:
-      - ASPNETCORE_URLS=http://+:5002
-      - PatientManagementApiBaseUrl=http://patientmanagement-api:80
-      - PatientManagementWebBaseUrl=http://patientmanagement-web:80
-      - ASPNETCORE_ENVIRONMENT=Development
-    ports:
-      - '5002:5002'
-    command: ["dotnet", "aspire", "run", "--non-interactive", "--urls", "http://+:5002"]
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5002/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 6
-
-  patientmanagement-api:
+  admin-api:
     build:
       context: .
       dockerfile: O.DND.TA.PatientManagement.Api/Dockerfile
-    depends_on:
-      - redis
     environment:
-      - ASPNETCORE_URLS=http://+:80
-      - ASPNETCORE_ENVIRONMENT=Development
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
     ports:
-      - '5001:80'
+      - "5001:8080"
 
-  patientmanagement-web:
+  admin-ui:
     build:
       context: .
       dockerfile: O.DND.TA.PatientManagement/Dockerfile
     depends_on:
-      - patientmanagement-api
+      - admin-api
     environment:
-      - PatientManagementApiBaseUrl=http://patientmanagement-api
-      - ASPNETCORE_URLS=http://+:80
-      - ASPNETCORE_ENVIRONMENT=Development
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ApiUrl: http://admin-api:8080
     ports:
-      - '5000:80'
+      - "5000:8080"
+
+  patient-portal:
+    build:
+      context: .
+      dockerfile: O.DND.TA.PatientPortal/Dockerfile
+    depends_on:
+      - admin-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ApiUrl: http://admin-api:8080
+    ports:
+      - "5005:8080"

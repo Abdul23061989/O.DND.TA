@@ -71,30 +71,33 @@ public class PatientRepository : IPatientRepository
         existing.Gender = patient.Gender;
         existing.IdType = patient.IdType;
         existing.IdentificationNumber = patient.IdentificationNumber;
-        
-        // New fields
+        existing.ProfileImageUrl = patient.ProfileImageUrl;
         existing.Email = patient.Email;
         existing.Occupation = patient.Occupation;
-        
+        existing.CountryCode = patient.CountryCode;
+        existing.PhoneNumber = patient.PhoneNumber;
+
         // Address fields
         existing.AddressStreet1 = patient.AddressStreet1;
         existing.AddressStreet2 = patient.AddressStreet2;
         existing.AddressCity = patient.AddressCity;
         existing.AddressState = patient.AddressState;
         existing.AddressPincode = patient.AddressPincode;
-        
+        existing.Landmark = patient.Landmark;
+
         // Personal info
         existing.MaritalStatus = patient.MaritalStatus;
         existing.NumberOfChildren = patient.NumberOfChildren;
-        
+
         // Insurance
         existing.InsuranceCompanyName = patient.InsuranceCompanyName;
         existing.InsurancePolicyNumber = patient.InsurancePolicyNumber;
-        
+
         // Emergency Contact Details
         existing.EmergencyContactFirstName = patient.EmergencyContactFirstName;
         existing.EmergencyContactLastName = patient.EmergencyContactLastName;
         existing.RelationshipWithPatient = patient.RelationshipWithPatient;
+        existing.Country = patient.Country;
         
         SavePatients();
     }

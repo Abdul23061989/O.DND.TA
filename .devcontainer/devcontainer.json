@@ -1,0 +1,37 @@
+{
+  "name": "O.DND.TA Aspire",
+  "image": "mcr.microsoft.com/dotnet/sdk:11.0",
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {}
+  },
+  "remoteUser": "root",
+  "forwardPorts": [18888, 5110, 5111, 5115],
+  "portsAttributes": {
+    "18888": {
+      "label": "Aspire Dashboard",
+      "onAutoForward": "openBrowser",
+      "visibility": "private"
+    },
+    "5110": {
+      "label": "Admin UI",
+      "onAutoForward": "notify",
+      "visibility": "private"
+    },
+    "5111": {
+      "label": "Admin API",
+      "onAutoForward": "notify",
+      "visibility": "private"
+    },
+    "5115": {
+      "label": "Patient Portal",
+      "onAutoForward": "notify",
+      "visibility": "private"
+    }
+  },
+  "postCreateCommand": "dotnet restore O.DND.TA.sln",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-dotnettools.csdevkit"]
+    }
+  }
+}

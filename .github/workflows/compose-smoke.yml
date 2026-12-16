@@ -1,0 +1,60 @@
+name: Compose smoke
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Build solution
+        run: dotnet build O.DND.TA.sln
+
+      - name: Build and start services
+        run: docker compose up --build --detach
+
+      - name: Check service endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          wait_for() {
+            local service="$1"
+            local url="$2"
+
+            for attempt in $(seq 1 30); do
+              if curl --fail --silent "$url" --output /dev/null; then
+                echo "$service is responding at $url"
+                return 0
+              fi
+              sleep 2
+            done
+
+            echo "::error::$service did not respond at $url" >&2
+            return 1
+          }
+
+          wait_for admin-api http://localhost:5001/health
+          wait_for admin-ui http://localhost:5000/health
+          wait_for admin-ui-api http://localhost:5000/Patients/Index
+          wait_for patient-portal http://localhost:5005/
+
+      - name: Show service logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Stop services
+        if: always()
+        run: docker compose down --volumes --remove-orphans

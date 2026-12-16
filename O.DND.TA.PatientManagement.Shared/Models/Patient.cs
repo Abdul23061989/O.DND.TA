@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
 namespace O.DND.TA.PatientManagement.Shared.Models;
@@ -11,33 +12,48 @@ public class Patient
     public string Gender { get; set; } = string.Empty;
     public string IdType { get; set; } = string.Empty;
     public string IdentificationNumber { get; set; } = string.Empty;
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string ProfileImageUrl { get; set; } = string.Empty;
     
     // New fields
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string Email { get; set; } = string.Empty;
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string Occupation { get; set; } = string.Empty;
     public string CountryCode { get; set; } = string.Empty;
     public string PhoneNumber { get; set; } = string.Empty;
     
     // Address fields
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string AddressStreet1 { get; set; } = string.Empty;
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string AddressStreet2 { get; set; } = string.Empty;
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string AddressCity { get; set; } = string.Empty;
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string AddressState { get; set; } = string.Empty;
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string AddressPincode { get; set; } = string.Empty;
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string Landmark { get; set; } = string.Empty;
     
     // Additional personal info
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string MaritalStatus { get; set; } = string.Empty;
     public int NumberOfChildren { get; set; }
     
     // Insurance information
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string InsuranceCompanyName { get; set; } = string.Empty;
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string InsurancePolicyNumber { get; set; } = string.Empty;
     
     // Emergency Contact Details (renamed from Parent/Guardian)
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string EmergencyContactFirstName { get; set; } = string.Empty;
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string EmergencyContactLastName { get; set; } = string.Empty;
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string RelationshipWithPatient { get; set; } = string.Empty;
 
     // For form mapping compatibility
@@ -53,7 +69,6 @@ public class Patient
     [JsonIgnore]
     public string PostalCode { get => AddressPincode; set => AddressPincode = value; }
     
-    [JsonIgnore]
     public string Country { get; set; } = string.Empty;
 
     // For backward compatibility

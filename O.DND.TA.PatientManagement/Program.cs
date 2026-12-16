@@ -27,31 +27,14 @@ public class Program
         builder.Services.AddSession();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddDirectoryBrowser();
-        builder.Services.AddHttpClient<PatientApiClient>((serviceProvider, client) =>
+        var apiUrl = builder.Configuration["ApiUrl"] ?? "http://localhost:5000";
+        builder.Services.AddHttpClient<PatientApiClient>(client =>
         {
-            var httpContextAccessor = serviceProvider.GetRequiredService<IHttpContextAccessor>();
-            var context = httpContextAccessor.HttpContext;
-            if (context != null)
-            {
-                client.BaseAddress = new Uri($"{context.Request.Scheme}://{context.Request.Host}");
-            }
-            else
-            {
-                client.BaseAddress = new Uri("http://localhost:5000");
-            }
+            client.BaseAddress = new Uri(apiUrl);
         });
-        builder.Services.AddHttpClient<DoctorApiClient>((serviceProvider, client) =>
+        builder.Services.AddHttpClient<DoctorApiClient>(client =>
         {
-            var httpContextAccessor = serviceProvider.GetRequiredService<IHttpContextAccessor>();
-            var context = httpContextAccessor.HttpContext;
-            if (context != null)
-            {
-                client.BaseAddress = new Uri($"{context.Request.Scheme}://{context.Request.Host}");
-            }
-            else
-            {
-                client.BaseAddress = new Uri("http://localhost:5000");
-            }
+            client.BaseAddress = new Uri(apiUrl);
         });
         // Try optional Database integration (prefer EF-backed repositories if available)
         var dbLoaded = false;

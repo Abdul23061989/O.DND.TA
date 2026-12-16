@@ -1,12 +1,18 @@
 using Aspire.Hosting;
+using Aspire.Hosting.ApplicationModel;
 using System;
 
-// Aspire Dashboard runs on 5002 by default
-// Do NOT set ASPNETCORE_URLS globally - let each project configure its own port
+var isCodespaces = string.Equals(
+    Environment.GetEnvironmentVariable("CODESPACES"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+var codespaceName = Environment.GetEnvironmentVariable("CODESPACE_NAME");
+var forwardingDomain = Environment.GetEnvironmentVariable("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN");
+var serviceHost = isCodespaces ? "0.0.0.0" : "localhost";
 
-if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL")))
+if (isCodespaces)
 {
-    Environment.SetEnvironmentVariable("ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL", "http://localhost:18888");
+    Environment.SetEnvironmentVariable("ASPNETCORE_URLS", "http://0.0.0.0:18888");
 }
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPIRE_ALLOW_UNSECURED_TRANSPORT")))
@@ -14,45 +20,65 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPIRE_ALLOW_UNSECU
     Environment.SetEnvironmentVariable("ASPIRE_ALLOW_UNSECURED_TRANSPORT", "true");
 }
 
-// Default local DB connection string for developers (can be overridden via environment)
-if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("Database__ConnectionString")))
-{
-    Environment.SetEnvironmentVariable("Database__ConnectionString", "Server=(localdb)\\MSSQLLocalDB;Database=O_DND_TA;Trusted_Connection=True;MultipleActiveResultSets=true;");
-}
-
-Environment.SetEnvironmentVariable("ASPNETCORE_URLS", "http://localhost:5002");
-
 var builder = DistributedApplication.CreateBuilder(args);
 
-var CACHE = builder.AddRedis("CACHE");
-
-// Admin API
-var API = builder.AddDotnetProject("admin-api", "../O.DND.TA.PatientManagement.Api/O.DND.TA.PatientManagement.Api.csproj")
-    .WithHttpEndpoint()
+var api = builder.AddDotnetProject(
+        "admin-api",
+        "../O.DND.TA.PatientManagement.Api/O.DND.TA.PatientManagement.Api.csproj")
+    .WithHttpEndpoint(port: 5111, targetPort: 51111, name: "http")
     .WithExternalHttpEndpoints()
-    .WithEnvironment("ASPNETCORE_URLS", "http://localhost:5000")
-    .WithReference(CACHE)
-    .WaitFor(CACHE);
+    .WithEnvironment("ASPNETCORE_URLS", $"http://{serviceHost}:51111");
 
-// Admin Portal UI
-builder.AddDotnetProject("admin-ui", "../O.DND.TA.PatientManagement/O.DND.TA.PatientManagement.csproj")
-    .WithHttpEndpoint()
+var patientPortal = builder.AddDotnetProject(
+        "patient-portal",
+        "../O.DND.TA.PatientPortal/O.DND.TA.PatientPortal.csproj")
+    .WithHttpEndpoint(port: 5115, targetPort: 51115, name: "http")
     .WithExternalHttpEndpoints()
-    .WithReference(API)
-    .WaitFor(API)
-    .WithReference(CACHE)
-    .WaitFor(CACHE)
-    .WithEnvironment("PatientPortalUrl", "http://localhost:5005/");
+    .WithReference(api)
+    .WaitFor(api)
+    .WithEnvironment("ASPNETCORE_URLS", $"http://{serviceHost}:51115")
+    .WithEnvironment("ApiUrl", api.GetEndpoint("http"));
 
-// Patient Portal
-builder.AddDotnetProject("patient-portal", "../O.DND.TA.PatientPortal/O.DND.TA.PatientPortal.csproj")
-    .WithHttpEndpoint()
+var adminUi = builder.AddDotnetProject(
+        "admin-ui",
+        "../O.DND.TA.PatientManagement/O.DND.TA.PatientManagement.csproj")
+    .WithHttpEndpoint(port: 5110, targetPort: 51110, name: "http")
     .WithExternalHttpEndpoints()
-    .WithReference(API)
-    .WaitFor(API)
-    .WithReference(CACHE)
-    .WaitFor(CACHE)
-    .WithEnvironment("ASPNETCORE_URLS", "http://localhost:5005")
-    .WithEnvironment("ApiUrl", "http://localhost:5000");
+    .WithReference(api)
+    .WaitFor(api)
+    .WithEnvironment("ASPNETCORE_URLS", $"http://{serviceHost}:51110")
+    .WithEnvironment("ApiUrl", api.GetEndpoint("http"))
+    .WithEnvironment("PatientPortalUrl", patientPortal.GetEndpoint("http"));
+
+ConfigureCodespacesUrls(api);
+ConfigureCodespacesUrls(adminUi);
+ConfigureCodespacesUrls(patientPortal);
 
 builder.Build().Run();
+
+void ConfigureCodespacesUrls<T>(IResourceBuilder<T> resource) where T : IResource
+{
+    if (string.IsNullOrWhiteSpace(codespaceName) || string.IsNullOrWhiteSpace(forwardingDomain))
+    {
+        return;
+    }
+
+    resource.WithUrls(context =>
+    {
+        foreach (var url in context.Urls)
+        {
+            if (url.Endpoint is null || !Uri.TryCreate(url.Url, UriKind.Absolute, out var address))
+            {
+                continue;
+            }
+
+            var forwardedHost = $"{codespaceName}-{address.Port}.{forwardingDomain}";
+            url.Url = new UriBuilder(address)
+            {
+                Scheme = "https",
+                Host = forwardedHost,
+                Port = -1
+            }.Uri.AbsoluteUri;
+        }
+    });
+}
