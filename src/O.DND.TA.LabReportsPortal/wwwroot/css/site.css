@@ -1,0 +1,59 @@
+:root {
+    --ink: #17324d;
+    --muted: #65778b;
+    --line: #e2e8f0;
+    --surface: #fff;
+    --background: #f3f7fa;
+    --primary: #087f8c;
+    --alert: #b42318;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--ink); font: 16px/1.5 "Segoe UI", sans-serif; }
+.site-header { min-height: 66px; padding: 0 5vw; display: flex; align-items: center; justify-content: space-between; background: #12324b; color: white; }
+.brand { color: white; font-size: 1.15rem; font-weight: 700; text-decoration: none; }
+.brand i { margin-right: .4rem; color: #7ce0d4; }
+.staff-session { display: flex; align-items: center; gap: 1rem; font-size: .9rem; }
+.staff-session form { margin: 0; }
+.page-container { max-width: 1080px; margin: 2rem auto; padding: 0 1.25rem 3rem; }
+.page-heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.5rem; }
+h1, h2, p { margin-top: 0; }
+h1 { margin-bottom: .35rem; font-size: clamp(1.7rem, 3vw, 2.2rem); }
+h2 { font-size: 1.2rem; }
+.page-heading p, .panel-heading p { color: var(--muted); margin: 0; }
+.eyebrow { color: var(--primary); font-size: .75rem; font-weight: 800; letter-spacing: .12em; margin-bottom: .35rem; }
+.panel, .login-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.35rem; margin-bottom: 1.25rem; box-shadow: 0 5px 18px #17324d0a; }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.15rem; }
+.panel-heading h2 { margin-bottom: .2rem; }
+.patient-tag { border-radius: 99px; padding: .35rem .7rem; background: #e7f6f5; color: #056b73; font-size: .85rem; white-space: nowrap; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .9rem; }
+.field { display: flex; flex-direction: column; gap: .35rem; margin-bottom: .8rem; }
+label { font-weight: 650; font-size: .9rem; }
+label small { color: var(--muted); font-weight: 400; }
+input { width: 100%; padding: .65rem .7rem; border: 1px solid #cbd5e1; border-radius: 8px; background: white; color: var(--ink); font: inherit; }
+input:focus { outline: 2px solid #087f8c40; border-color: var(--primary); }
+.hint { color: var(--muted); font-size: .85rem; margin: -.25rem 0 1rem; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; border: 0; border-radius: 8px; padding: .65rem 1rem; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }
+.button-primary { background: var(--primary); color: white; }
+.button-secondary { border: 1px solid var(--line); background: #f8fafc; color: var(--ink); }
+.button-outline { border: 1px solid #ffffff80; background: transparent; color: white; padding: .4rem .7rem; }
+.alert { padding: .8rem 1rem; border-radius: 8px; margin-bottom: 1rem; }
+.alert-success { background: #e8f7ef; color: #17653d; }
+.alert-error { background: #fff0ef; color: #922b21; }
+.field-validation-error, .validation-summary-errors { color: var(--alert); }
+.login-card { max-width: 440px; margin: 8vh auto; padding: 2rem; }
+.login-card p { color: var(--muted); }
+.login-card form { display: grid; gap: .8rem; }
+.otp-back-link { margin-bottom: .5rem; }
+.otp-actions { display: flex; gap: .75rem; margin-top: .8rem; }
+.otp-actions form { display: flex; flex: 1; margin: 0; }
+.otp-actions > .button, .otp-actions form .button { flex: 1; width: 100%; }
+.dev-code { padding: .75rem; border-radius: 8px; background: #fff7db; color: #70520a !important; }
+@media (max-width: 600px) {
+    .site-header { padding: 0 1rem; }
+    .staff-session { gap: .5rem; font-size: .8rem; }
+    .staff-session span { max-width: 45vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .page-heading { align-items: flex-start; flex-direction: column; }
+    .panel { padding: 1rem; }
+    .otp-actions { flex-direction: column; }
+}

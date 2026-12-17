@@ -1,0 +1,125 @@
+@baseUrl = http://localhost:5111
+@adminPortalKey = {{ClinicalStaffAdminKey}}
+@staffId = {{StaffId}}
+@staffSession = {{VitalsSessionToken}}
+@patientId = {{PatientId}}
+@appointmentId = {{AppointmentId}}
+@vitalId = {{VitalId}}
+@doctorId = {{DoctorId}}
+@doctorSession = {{DoctorSessionToken}}
+@patientPortalVitalsKey = {{PatientPortalVitalsKey}}
+
+### Create a Nurse or Medical Assistant account from the admin UI backend
+POST {{baseUrl}}/api/clinical-staff
+X-Admin-Portal-Key: {{adminPortalKey}}
+Content-Type: application/json
+
+{
+  "firstName": "Asha",
+  "lastName": "Shah",
+  "role": "NURSE",
+  "idType": "Aadhar",
+  "identificationNumber": "replace-with-test-id",
+  "countryCode": "+91",
+  "phoneNumber": "9000000000"
+}
+
+### List staff accounts (admin UI key required)
+GET {{baseUrl}}/api/clinical-staff
+X-Admin-Portal-Key: {{adminPortalKey}}
+
+### Get a staff account by ID (admin UI key required)
+GET {{baseUrl}}/api/clinical-staff/{{staffId}}
+X-Admin-Portal-Key: {{adminPortalKey}}
+
+### Update a staff account (admin UI key required)
+PUT {{baseUrl}}/api/clinical-staff/{{staffId}}
+X-Admin-Portal-Key: {{adminPortalKey}}
+Content-Type: application/json
+
+{
+  "firstName": "Asha",
+  "lastName": "Shah",
+  "role": "NURSE",
+  "idType": "Aadhar",
+  "identificationNumber": "replace-with-test-id",
+  "countryCode": "+91",
+  "phoneNumber": "9000000000"
+}
+
+### Deactivate a staff account while preserving vital attribution (admin UI key required)
+DELETE {{baseUrl}}/api/clinical-staff/{{staffId}}
+X-Admin-Portal-Key: {{adminPortalKey}}
+
+### Request a development OTP for an active staff ID
+POST {{baseUrl}}/api/clinical-staff/request-otp
+Content-Type: application/json
+
+{
+  "staffId": "{{staffId}}"
+}
+
+### Verify OTP and capture the returned session token
+POST {{baseUrl}}/api/clinical-staff/verify-otp
+Content-Type: application/json
+
+{
+  "staffId": "{{staffId}}",
+  "otp": "replace-with-development-otp"
+}
+
+### Get a patient's vital history
+GET {{baseUrl}}/api/vitals/patient/{{patientId}}
+X-Vitals-Session: {{staffSession}}
+
+### Get a single vital entry
+GET {{baseUrl}}/api/vitals/{{vitalId}}
+X-Vitals-Session: {{staffSession}}
+
+### Get a patient's vital history for the authenticated Patient Portal service
+GET {{baseUrl}}/api/vitals/patient-portal/{{patientId}}
+X-Patient-Portal-Key: {{patientPortalVitalsKey}}
+
+### Get doctor-authorized patient details including vitals and recorder names
+GET {{baseUrl}}/api/appointments/doctor/{{doctorId}}/patients/{{patientId}}
+X-Doctor-Session: {{doctorSession}}
+
+### Append a timestamped vital entry; BMI is calculated by the API
+POST {{baseUrl}}/api/vitals
+X-Vitals-Session: {{staffSession}}
+Content-Type: application/json
+
+{
+  "patientId": "{{patientId}}",
+  "appointmentId": "{{appointmentId}}",
+  "measurements": {
+    "systolicBp": 122,
+    "diastolicBp": 80,
+    "heartRate": 74,
+    "temperatureC": 36.8,
+    "temperatureSite": "Oral",
+    "spo2Percent": 98,
+    "respiratoryRate": 16,
+    "heightCm": 175,
+    "weightKg": 72.5
+  },
+  "notes": "Taken after five minutes rest"
+}
+
+### Void an incorrect reading and append a correction
+POST {{baseUrl}}/api/vitals/{{vitalId}}/corrections
+X-Vitals-Session: {{staffSession}}
+Content-Type: application/json
+
+{
+  "reason": "Corrected a temperature entry typo",
+  "measurements": {
+    "temperatureC": 36.8,
+    "temperatureSite": "Oral"
+  },
+  "notes": "Corrected reading"
+}
+
+### End the clinical staff session
+POST {{baseUrl}}/api/clinical-staff/logout
+X-Vitals-Session: {{staffSession}}

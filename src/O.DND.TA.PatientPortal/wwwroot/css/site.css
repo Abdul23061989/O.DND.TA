@@ -1,0 +1,458 @@
+/* ============================================================ */
+/* Global Styles */
+/* ============================================================ */
+:root {
+    --primary: #5b3b8a;
+    --secondary: #ff9f1c;
+    --accent: #2ec4b6;
+    --bg: #f3f6ff;
+    --surface: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --error-bg: #fef2f2;
+    --error-border: #fecaca;
+    --error-text: #b91c1c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0; padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(180deg, #ebf2ff 0%, #f9fbff 100%);
+    color: var(--text);
+}
+
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; }
+
+/* ============================================================ */
+/* Header */
+/* ============================================================ */
+.app-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.1rem 2rem;
+    background: var(--header-bg, #5b3b8a);
+    color: var(--header-text, white); position: sticky; top: 0; z-index: 100;
+    transition: background 0.4s ease, color 0.4s ease;
+}
+.header-left { display: flex; align-items: center; gap: 1rem; }
+.brand-title { font-size: 1.35rem; font-weight: 700; }
+.header-right { display: flex; align-items: center; gap: 1.5rem; }
+.sidebar-toggle-header {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; flex: 0 0 auto;
+    border: 1px solid rgba(255,255,255,0.42); border-radius: 50%;
+    background: rgba(255,255,255,0.16);
+    color: var(--header-text, #fff); cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 3px 9px rgba(15,23,42,0.16);
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.sidebar-toggle-header:hover {
+    border-color: rgba(255,255,255,0.76);
+    background: rgba(255,255,255,0.27);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), 0 5px 13px rgba(15,23,42,0.2);
+    transform: translateY(-1px) scale(1.03);
+}
+.sidebar-toggle-header:active { transform: scale(0.96); }
+.sidebar-toggle-header:focus-visible { outline: 3px solid rgba(255,255,255,0.72); outline-offset: 3px; }
+.hamburger-icon { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 19px; }
+.hamburger-icon span {
+    display: block; width: 19px; height: 2px; border-radius: 2px;
+    background: currentColor; transition: width 0.2s ease, transform 0.2s ease;
+}
+.hamburger-icon span:nth-child(2) { width: 13px; }
+.sidebar-toggle-header:hover .hamburger-icon span:nth-child(2) { width: 19px; }
+
+.header-clock {
+    font-size: 0.85rem; color: rgba(255,255,255,0.85);
+    display: flex; align-items: center; gap: 0.6rem;
+}
+
+.user-badge {
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.22);
+    padding: 0.4rem 0.85rem; border-radius: 999px; font-weight: 600;
+}
+
+.profile-dropdown-wrapper {
+    position: relative;
+    display: flex; align-items: center;
+}
+
+.profile-pic-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.1);
+    padding: 2px; cursor: pointer; transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; position: relative;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15), inset 0 1px 2px rgba(255,255,255,0.3);
+}
+
+.profile-pic-btn:hover { 
+    background: rgba(255,255,255,0.2); 
+    border-color: rgba(255,255,255,0.5); 
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2), inset 0 1px 2px rgba(255,255,255,0.3);
+    transform: scale(1.05);
+}
+
+.profile-pic {
+    width: 100%; height: 100%; border-radius: 50%; 
+    object-fit: cover; object-position: center;
+    display: block; flex-shrink: 0;
+}
+
+.profile-dropdown {
+    position: absolute; top: 100%; right: 0; margin-top: 0.75rem;
+    background: white; border-radius: 12px; box-shadow: 0 10px 28px rgba(0,0,0,0.15);
+    min-width: 180px; display: none; z-index: 1000;
+    overflow: hidden;
+}
+
+.profile-dropdown.show { display: block; }
+
+.dropdown-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.9rem 1.2rem; color: var(--text);
+    text-decoration: none; transition: background 0.2s;
+    border-bottom: 1px solid #f0f4f8;
+    font-weight: 500; white-space: nowrap;
+}
+
+.dropdown-item:last-child { border-bottom: none; }
+
+.dropdown-item:hover { background: #f8fafc; }
+
+.dropdown-item.logout-item { color: #ef476f; }
+
+.dropdown-item.logout-item:hover { background: rgba(239,71,111,0.08); }
+
+/* ============================================================ */
+/* Layout */
+/* ============================================================ */
+.app-layout { display: flex; min-height: calc(100vh - 62px); }
+
+/* ============================================================ */
+/* Sidebar */
+/* ============================================================ */
+.app-sidebar {
+    width: 240px; background: #1e293b; color: white;
+    transition: width 0.3s ease; overflow: hidden;
+    display: flex; flex-direction: column; flex-shrink: 0;
+    position: sticky; top: 62px; height: calc(100vh - 62px);
+}
+.app-sidebar.collapsed { width: 60px; }
+
+.sidebar-nav {
+    display: flex; flex-direction: column;
+    padding: 0; flex: 1; overflow-y: auto;
+}
+.sidebar-nav a {
+    display: flex; align-items: center;
+    padding: 0.9rem 1.25rem; color: #cbd5e1;
+    text-decoration: none; gap: 0.85rem;
+    transition: background 0.2s; white-space: nowrap;
+    border-left: 3px solid transparent;
+}
+.sidebar-nav a:hover { background: #334155; color: white; }
+.sidebar-nav a.active {
+    background: #334155; color: white;
+    border-left-color: var(--accent);
+}
+.sidebar-nav a i { width: 20px; text-align: center; flex-shrink: 0; }
+.sidebar-nav a span { margin-left: 0.25rem; }
+.app-sidebar.collapsed .sidebar-nav a span { display: none; }
+.app-sidebar.collapsed .sidebar-nav a { justify-content: center; padding: 0.9rem; }
+
+.sidebar-divider { height: 1px; background: #475569; margin: 0.5rem 0; }
+
+.sidebar-bottom {
+    border-top: 1px solid #334155; padding: 0.75rem;
+    display: flex; flex-direction: column; gap: 0.5rem;
+    min-height: 0;
+}
+
+/* ============================================================ */
+/* Main content area */
+/* ============================================================ */
+.container {
+    flex: 1; padding: 2rem 2rem 4rem;
+    display: flex; flex-direction: column; align-items: center;
+    max-width: none;
+}
+.app-main { flex-grow: 1; overflow-y: auto; }
+
+/* ============================================================ */
+/* Page Cards */
+/* ============================================================ */
+.page-card {
+    width: 100%; max-width: 920px; background: var(--surface);
+    border-radius: 24px;
+    box-shadow: 0 18px 50px rgba(34, 49, 99, 0.08);
+    margin: 1rem 0; padding: 2rem;
+}
+
+.page-header { margin-bottom: 0.5rem; }
+.page-header h2 { margin: 0 0 0.35rem; color: var(--primary); }
+.page-header p { margin: 0 0 1rem; color: var(--muted); }
+
+/* Appointments */
+.appointments-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+}
+.appointments-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 620px;
+}
+.appointments-table th,
+.appointments-table td {
+    padding: 1rem 1.25rem;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+.appointments-table th {
+    background: #f1f5f9;
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.appointments-table .appointments-no-data {
+    padding: 2rem;
+    color: var(--muted);
+    text-align: center;
+}
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.appointments-table tbody tr:last-child td { border-bottom: 0; }
+.appointments-table tbody tr:hover { background: #f8fafc; }
+.appointment-status {
+    display: inline-block;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: #e0f2fe;
+    color: #075985;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+.appointments-empty-state {
+    padding: 2rem;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    color: var(--muted);
+    text-align: center;
+}
+.appointments-empty-state p { margin: 0 0 0.35rem; color: var(--text); font-weight: 700; }
+
+/* ============================================================ */
+/* Forms */
+/* ============================================================ */
+.form-group { margin-bottom: 1.25rem; }
+.form-row { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+.half-width { flex: 1 1 220px; }
+
+label { display: block; margin-bottom: 0.5rem; font-weight: 700; color: var(--primary); }
+
+input, select, textarea {
+    width: 100%; border: 1px solid #d8dde8;
+    border-radius: 12px; padding: 0.85rem 1rem;
+    background: #f8fafc; color: var(--text); outline: none;
+}
+input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(46, 196, 182, 0.12);
+}
+textarea { min-height: 140px; resize: vertical; }
+
+/* ============================================================ */
+/* Buttons */
+/* ============================================================ */
+.btn, .btn-primary, .btn-secondary {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0.7rem 1.4rem; border: none; border-radius: 999px;
+    cursor: pointer; font-weight: 700;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    gap: 0.5rem;
+}
+.btn-primary { background: var(--primary); color: white; }
+.btn-secondary {
+    background: white; color: var(--primary);
+    border: 1px solid rgba(91, 59, 138, 0.25);
+}
+.btn:hover, .btn-primary:hover, .btn-secondary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(34, 49, 99, 0.15);
+}
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.otp-back-link { margin-bottom: 1rem; }
+.otp-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+.otp-actions form { display: flex; margin: 0; }
+.otp-actions > button, .otp-actions form button { width: 100%; }
+
+/* ============================================================ */
+/* Alerts */
+/* ============================================================ */
+.alert {
+    padding: 1rem; border-radius: 12px; margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.75rem;
+}
+.alert-success {
+    background: #dbeafe; color: #0c4a6e; border: 1px solid #bfdbfe;
+}
+.error-message {
+    background: var(--error-bg); color: var(--error-text); 
+    border: 1px solid var(--error-border); padding: 1rem;
+    border-radius: 12px; margin-bottom: 1rem;
+}
+
+/* ============================================================ */
+/* Settings sections */
+/* ============================================================ */
+.settings-section { margin-bottom: 1.5rem; }
+details summary i { transition: transform 0.3s; }
+details[open] summary i { transform: rotate(180deg); }
+details summary {
+    cursor: pointer; margin-bottom: 1rem; color: var(--primary);
+    border-bottom: 2px solid #e2e8f0; padding-bottom: 0.75rem;
+    list-style: none;
+}
+details summary h3 { margin: 0; display: inline; }
+
+.patient-vitals-page { max-width: 1100px; }
+.vitals-trends, .vitals-history { margin-top: 1.75rem; }
+.vitals-trends h3, .vitals-history h3 { color: var(--primary); }
+.vitals-chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); gap: 1rem; }
+.vitals-chart-card, .patient-vital-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: var(--surface, #fff);
+    padding: 1rem;
+}
+.vitals-chart-card h4 { margin: 0 0 0.75rem; color: var(--text); }
+.vitals-chart { min-width: 0; }
+.vitals-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.vitals-chart-gridline { stroke: #e2e8f0; stroke-width: 1; }
+.vitals-chart-axis-label, .vitals-chart-date-label { fill: #64748b; font-size: 12px; }
+.vitals-chart-point { stroke: white; stroke-width: 2; }
+.vitals-chart-legend { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 0.25rem 0 0; padding: 0; list-style: none; }
+.vitals-chart-legend li { display: inline-flex; align-items: center; gap: 0.4rem; color: #475569; font-size: 0.85rem; }
+.vitals-chart-legend li span { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--series-color); }
+.vitals-empty-chart, .vitals-empty-history { color: var(--muted); }
+.vitals-record-list { display: grid; gap: 0.85rem; }
+.patient-vital-card > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.8rem; }
+.patient-vital-card time { color: var(--text); font-weight: 700; }
+.patient-vital-card header p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.9rem; }
+.patient-vital-measurements { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 0.6rem; margin: 0; }
+.patient-vital-measurements div { padding: 0.65rem; border-radius: 8px; background: #f1f5f9; }
+.patient-vital-measurements dt { color: #64748b; font-size: 0.78rem; }
+.patient-vital-measurements dd { margin: 0.2rem 0 0; color: var(--text); font-weight: 650; }
+.patient-vital-notes { margin: 0.8rem 0 0; color: var(--muted); white-space: pre-wrap; }
+.vitals-reading-alert { flex: 0 0 auto; padding: 0.25rem 0.55rem; border-radius: 99px; background: #fff7ed; color: #9a3412; font-size: 0.78rem; font-weight: 700; }
+.vitals-error { margin: 1rem 0; padding: 0.85rem 1rem; border: 1px solid #fecaca; border-radius: 10px; background: #fef2f2; color: #b91c1c; }
+
+@media (max-width: 600px) {
+    .patient-vitals-page { padding: 1.2rem; }
+    .patient-vital-card > header { flex-direction: column; }
+}
+
+.patient-vitals-page { max-width: 1180px; padding: 2.25rem; }
+.vitals-page-header, .vitals-section-heading, .vitals-chart-heading {
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+}
+.vitals-page-header { padding-bottom: 1.5rem; border-bottom: 1px solid #e2e8f0; }
+.vitals-page-header h2 { margin: 0.2rem 0; color: var(--text); font-size: 1.8rem; }
+.vitals-page-header p { margin: 0; color: var(--muted); }
+.vitals-eyebrow { color: #64748b; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; }
+.vitals-updated { display: grid; gap: 0.25rem; text-align: right; color: var(--muted); font-size: 0.8rem; }
+.vitals-updated time { color: var(--text); font-weight: 700; }
+.vitals-overview, .vitals-trends { margin-top: 1.5rem; }
+.vitals-section-heading { margin-bottom: 0.8rem; }
+.vitals-section-heading h3 { margin: 0.2rem 0 0; color: var(--text); }
+.vitals-readonly-label { padding: 0.4rem 0.65rem; border-radius: 99px; background: #f1f5f9; color: #475569; font-size: 0.78rem; font-weight: 700; }
+.vitals-readonly-label i { margin-right: 0.25rem; }
+.vitals-status-summary { display: flex; flex-wrap: wrap; gap: 0.55rem; margin: 0.8rem 0 1rem; }
+.status-normal { --status-color: #16a34a; --status-bg: #f0fdf4; --status-ink: #166534; }
+.status-caution { --status-color: #d97706; --status-bg: #fffbeb; --status-ink: #92400e; }
+.status-abnormal { --status-color: #dc2626; --status-bg: #fef2f2; --status-ink: #991b1b; }
+.status-trend-only { --status-color: #64748b; --status-bg: #f1f5f9; --status-ink: #475569; }
+.status-summary-item { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.7rem; border: 1px solid color-mix(in srgb, var(--status-color) 25%, white); border-radius: 9px; background: var(--status-bg); color: var(--status-ink); font-size: 0.8rem; }
+.status-summary-item strong { font-size: 0.95rem; }
+.vitals-metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 0.75rem; }
+.vitals-metric-card, .vitals-history-metric {
+    min-width: 0; padding: 0.9rem; border: 1px solid #e2e8f0; border-left: 4px solid var(--status-color);
+    border-radius: 11px; background: var(--status-bg);
+}
+.vitals-metric-heading, .vitals-history-metric > div { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+.vitals-metric-heading > span:first-child, .vitals-history-metric > div > span:first-child { color: #475569; font-size: 0.82rem; font-weight: 650; }
+.vitals-status-pill { flex: 0 0 auto; padding: 0.2rem 0.45rem; border-radius: 99px; background: white; color: var(--status-ink); font-size: 0.68rem; font-weight: 800; }
+.vitals-metric-value { display: block; margin-top: 0.75rem; color: var(--status-ink); font-size: 1.55rem; line-height: 1.2; overflow-wrap: anywhere; }
+.vitals-metric-value small, .vitals-history-metric strong small { font-size: 0.78rem; font-weight: 600; }
+.vitals-metric-trend { min-height: 2.2em; margin: 0.45rem 0; color: #475569; font-size: 0.76rem; }
+.vitals-metric-card > time { color: #64748b; font-size: 0.72rem; }
+.vitals-reference-note { margin: 0.85rem 0 0; color: #64748b; font-size: 0.78rem; line-height: 1.5; }
+.vitals-status-legend { display: flex; flex-wrap: wrap; gap: 0.8rem 1.1rem; margin: 0 0 0.85rem; }
+.vitals-status-legend span { display: inline-flex; align-items: center; gap: 0.4rem; color: #475569; font-size: 0.76rem; }
+.vitals-status-legend i { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--status-color); }
+.vitals-chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); gap: 0.85rem; }
+.vitals-chart-card, .patient-vital-card {
+    min-width: 0; border: 1px solid #e2e8f0; border-radius: 13px;
+    background: var(--surface, #fff); padding: 1rem;
+}
+.vitals-chart-heading { align-items: baseline; margin-bottom: 0.45rem; }
+.vitals-chart-heading h4 { margin: 0; color: var(--text); font-size: 0.96rem; }
+.vitals-chart-heading > span { color: #64748b; font-size: 0.75rem; }
+.vitals-chart { min-width: 0; }
+.vitals-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.vitals-chart-gridline { stroke: #e2e8f0; stroke-width: 1; }
+.vitals-chart-axis-label, .vitals-chart-date-label { fill: #64748b; font-size: 12px; }
+.vitals-chart-point { stroke: white; stroke-width: 2; }
+.vitals-chart-legend { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 0.1rem 0 0; padding: 0; list-style: none; }
+.vitals-chart-legend li { display: inline-flex; align-items: center; gap: 0.4rem; color: #475569; font-size: 0.78rem; }
+.vitals-chart-legend li span { width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--series-color); }
+.vitals-empty-chart, .vitals-empty-history { min-height: 8rem; display: grid; place-items: center; color: var(--muted); font-size: 0.85rem; }
+.vitals-history-panel { margin-top: 1.5rem; border: 1px solid #e2e8f0; border-radius: 13px; background: #f8fafc; padding: 0 1rem; }
+.vitals-history-panel > summary { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; margin: 0; padding: 1rem 0; border: 0; color: var(--text); font-weight: 700; }
+.vitals-history-panel > summary > span:first-child { display: inline-flex; align-items: center; gap: 0.55rem; }
+.vitals-history-count { color: #64748b; font-size: 0.78rem; font-weight: 500; }
+.vitals-record-list { display: grid; gap: 0.75rem; padding-bottom: 1rem; }
+.patient-vital-card > header { margin-bottom: 0.75rem; }
+.patient-vital-card time { color: var(--text); font-weight: 700; }
+.patient-vital-card header p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.82rem; }
+.vitals-history-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.55rem; }
+.vitals-history-metric strong { display: block; margin-top: 0.6rem; color: var(--status-ink); font-size: 1.15rem; overflow-wrap: anywhere; }
+.vitals-history-metric p { margin: 0.3rem 0 0; color: #475569; font-size: 0.72rem; }
+.vitals-history-no-measurements, .patient-vital-notes { margin: 0.7rem 0 0; color: var(--muted); font-size: 0.82rem; white-space: pre-wrap; }
+.vitals-error { margin: 1rem 0; padding: 0.85rem 1rem; border: 1px solid #fecaca; border-radius: 10px; background: #fef2f2; color: #b91c1c; }
+.vitals-empty-state { display: grid; justify-items: center; padding: 3rem 1rem; text-align: center; }
+.vitals-empty-icon { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: #eff6ff; color: #2563eb; font-size: 1.35rem; }
+.vitals-empty-state h3 { margin: 1rem 0 0.3rem; color: var(--text); }
+.vitals-empty-state p { margin: 0; color: var(--muted); }
+
+@media (max-width: 600px) {
+    .app-header { padding: 0.85rem 1rem; }
+    .header-left { gap: 0.75rem; }
+    .header-right { gap: 0.5rem; }
+    .brand-title { font-size: 1.05rem; }
+    .app-sidebar { width: min(220px, 70vw); }
+    .app-sidebar.collapsed { width: 60px; }
+    .patient-vitals-page { padding: 1.15rem; }
+    .vitals-page-header { align-items: flex-start; flex-direction: column; }
+    .vitals-updated { text-align: left; }
+    .vitals-section-heading { align-items: flex-start; }
+    .vitals-metric-grid { grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); }
+    .vitals-chart-grid { grid-template-columns: minmax(0, 1fr); }
+    .vitals-history-metrics { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar-toggle-header, .hamburger-icon span { transition: none; }
+}

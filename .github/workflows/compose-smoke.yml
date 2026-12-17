@@ -20,10 +20,10 @@ jobs:
           dotnet-version: 11.0.x
 
       - name: Build solution
-        run: dotnet build O.DND.TA.sln
+        run: dotnet build src/O.DND.TA.sln
 
       - name: Build and start services
-        run: docker compose up --build --detach
+        run: docker compose -f deploy/docker-compose.yml up --build --detach
 
       - name: Check service endpoints
         shell: bash
@@ -50,11 +50,12 @@ jobs:
           wait_for admin-ui http://localhost:5000/health
           wait_for admin-ui-api http://localhost:5000/Patients/Index
           wait_for patient-portal http://localhost:5005/
+          wait_for doctor-portal http://localhost:5006/
 
       - name: Show service logs on failure
         if: failure()
-        run: docker compose logs --no-color
+        run: docker compose -f deploy/docker-compose.yml logs --no-color
 
       - name: Stop services
         if: always()
-        run: docker compose down --volumes --remove-orphans
+        run: docker compose -f deploy/docker-compose.yml down --volumes --remove-orphans

@@ -1,0 +1,312 @@
+@using System.Text.Json
+@model O.DND.TA.PatientPortal.Models.PatientVitalsViewModel
+
+@{
+    ViewData["Title"] = "My Vitals";
+    var withinRangeCount = Model.LatestMetrics.Count(metric => metric.Status == O.DND.TA.PatientPortal.Models.VitalMetricStatus.WithinRange);
+    var watchCount = Model.LatestMetrics.Count(metric => metric.Status == O.DND.TA.PatientPortal.Models.VitalMetricStatus.Watch);
+    var outsideRangeCount = Model.LatestMetrics.Count(metric => metric.Status == O.DND.TA.PatientPortal.Models.VitalMetricStatus.OutsideReference);
+    var trendOnlyCount = Model.LatestMetrics.Count(metric => metric.Status == O.DND.TA.PatientPortal.Models.VitalMetricStatus.TrendOnly);
+}
+
+<div class="page-card patient-vitals-page">
+    <header class="vitals-page-header">
+        <div>
+            <span class="vitals-eyebrow">YOUR HEALTH SNAPSHOT</span>
+            <h2><i class="fas fa-heartbeat"></i> My Vitals</h2>
+            <p>Measurements recorded by your care team, with trends over time.</p>
+        </div>
+        @if (Model.LatestRecordedAt.HasValue)
+        {
+            <div class="vitals-updated">
+                <span>Latest update</span>
+                <time datetime="@Model.LatestRecordedAt.Value.ToString("O")">
+                    @Model.LatestRecordedAt.Value.UtcDateTime.ToString("MMM d, yyyy · HH:mm 'UTC'")
+                </time>
+            </div>
+        }
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="vitals-error" role="alert">@Model.ErrorMessage</div>
+    }
+
+    @if (Model.Entries.Count == 0)
+    {
+        <section class="vitals-empty-state">
+            <span class="vitals-empty-icon"><i class="fas fa-heartbeat"></i></span>
+            <h3>No vitals recorded yet</h3>
+            <p>Measurements added by your care team will appear here.</p>
+        </section>
+    }
+    else
+    {
+        <section class="vitals-overview" aria-labelledby="latestVitalsHeading">
+            <div class="vitals-section-heading">
+                <div>
+                    <span class="vitals-eyebrow">AT A GLANCE</span>
+                    <h3 id="latestVitalsHeading">Latest available readings</h3>
+                </div>
+                <span class="vitals-readonly-label"><i class="fas fa-lock"></i> Read only</span>
+            </div>
+
+            <div class="vitals-status-summary" aria-label="Latest reading status summary">
+                <span class="status-summary-item status-normal"><strong>@withinRangeCount</strong> Within range</span>
+                <span class="status-summary-item status-caution"><strong>@watchCount</strong> Watch</span>
+                <span class="status-summary-item status-abnormal"><strong>@outsideRangeCount</strong> Outside range</span>
+                <span class="status-summary-item status-trend-only"><strong>@trendOnlyCount</strong> Trend only</span>
+            </div>
+
+            <div class="vitals-metric-grid">
+                @foreach (var metric in Model.LatestMetrics)
+                {
+                    <article class="vitals-metric-card status-@metric.CssClass">
+                        <div class="vitals-metric-heading">
+                            <span>@metric.Name</span>
+                            <span class="vitals-status-pill">@metric.StatusLabel</span>
+                        </div>
+                        <strong class="vitals-metric-value">
+                            @metric.Value
+                            @if (!string.IsNullOrWhiteSpace(metric.Unit))
+                            {
+                                <small>@metric.Unit</small>
+                            }
+                        </strong>
+                        @if (!string.IsNullOrWhiteSpace(metric.Trend))
+                        {
+                            <p class="vitals-metric-trend">@metric.Trend</p>
+                        }
+                        <time datetime="@metric.RecordedAt.ToString("O")">
+                            @metric.RecordedAt.UtcDateTime.ToString("MMM d, yyyy")
+                        </time>
+                    </article>
+                }
+            </div>
+
+            <p class="vitals-reference-note">
+                @if (Model.HasAdultReferenceRanges)
+                {
+                    <span>Colors use general adult reference ranges, not a diagnosis. Personal targets can differ; temperature can also vary by measurement site.</span>
+                }
+                else
+                {
+                    <span>Adult color ranges are not applied because readings for children and teens require age-specific references. Follow your care team's guidance.</span>
+                }
+            </p>
+        </section>
+
+        <section class="vitals-trends" aria-labelledby="vitalsTrendsHeading">
+            <div class="vitals-section-heading">
+                <div>
+                    <span class="vitals-eyebrow">OVER TIME</span>
+                    <h3 id="vitalsTrendsHeading">Measurement trends</h3>
+                </div>
+            </div>
+            <div class="vitals-status-legend" aria-label="Color legend">
+                <span class="status-normal"><i></i> Within range</span>
+                <span class="status-caution"><i></i> Watch / moving toward a limit</span>
+                <span class="status-abnormal"><i></i> Outside reference</span>
+                <span class="status-trend-only"><i></i> Individual target varies</span>
+            </div>
+            <div class="vitals-chart-grid">
+                @foreach (var chart in Model.Charts.Where(chart => chart.Series.Any(series => series.Points.Count > 0)))
+                {
+                    var chartSeries = chart.Series.Select(series => new
+                    {
+                        label = series.Label,
+                        color = series.Color,
+                        points = series.Points.Select(point => new
+                        {
+                            recordedAt = point.RecordedAt,
+                            value = point.Value,
+                            context = point.Context
+                        })
+                    });
+                    <section class="vitals-chart-card">
+                        <div class="vitals-chart-heading">
+                            <h4>@chart.Title</h4>
+                            @if (!string.IsNullOrWhiteSpace(chart.Unit))
+                            {
+                                <span>@chart.Unit</span>
+                            }
+                        </div>
+                        <div class="vitals-chart"
+                             data-title="@chart.Title"
+                             data-unit="@chart.Unit"
+                             data-trend-series="@(JsonSerializer.Serialize(chartSeries))">
+                            <svg viewBox="0 0 640 260" role="img" aria-label="@chart.Title"></svg>
+                            <noscript>Enable JavaScript to view this chart. Your readings are listed below.</noscript>
+                        </div>
+                        <ul class="vitals-chart-legend">
+                            @foreach (var series in chart.Series.Where(series => series.Points.Count > 0))
+                            {
+                                <li><span style="--series-color: @series.Color"></span>@series.Label</li>
+                            }
+                        </ul>
+                    </section>
+                }
+            </div>
+            @if (!Model.Charts.Any(chart => chart.Series.Any(series => series.Points.Count > 0)))
+            {
+                <p class="vitals-no-trend-data">Trend charts appear after measurements have been recorded.</p>
+            }
+        </section>
+
+        <details class="vitals-history-panel">
+            <summary>
+                <span><i class="fas fa-list"></i> Measurement history</span>
+                <span class="vitals-history-count">@Model.Entries.Count readings</span>
+            </summary>
+            <div class="vitals-record-list">
+                @foreach (var entry in Model.Entries)
+                {
+                    <article class="patient-vital-card">
+                        <header>
+                            <div>
+                                <time datetime="@entry.Vital.RecordedAt.ToString("O")">
+                                    @entry.Vital.RecordedAt.UtcDateTime.ToString("MMM d, yyyy · HH:mm 'UTC'")
+                                </time>
+                                <p>Recorded by @entry.Vital.RecordedRole.Replace('_', ' '): @(string.IsNullOrWhiteSpace(entry.Vital.RecordedByName) ? entry.Vital.RecordedBy : entry.Vital.RecordedByName)</p>
+                            </div>
+                        </header>
+                        @if (entry.Measurements.Count > 0)
+                        {
+                            <div class="vitals-history-metrics">
+                                @foreach (var metric in entry.Measurements)
+                                {
+                                    <div class="vitals-history-metric status-@metric.CssClass">
+                                        <div>
+                                            <span>@metric.Name</span>
+                                            <span class="vitals-status-pill">@metric.StatusLabel</span>
+                                        </div>
+                                        <strong>
+                                            @metric.Value
+                                            @if (!string.IsNullOrWhiteSpace(metric.Unit))
+                                            {
+                                                <small>@metric.Unit</small>
+                                            }
+                                        </strong>
+                                        @if (!string.IsNullOrWhiteSpace(metric.Trend))
+                                        {
+                                            <p>@metric.Trend</p>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="vitals-history-no-measurements">No measurements were included in this entry.</p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(entry.Vital.Notes))
+                        {
+                            <p class="patient-vital-notes">@entry.Vital.Notes</p>
+                        }
+                    </article>
+                }
+            </div>
+        </details>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const svgNamespace = 'http://www.w3.org/2000/svg';
+
+            function addSvgElement(svg, name, attributes, text) {
+                const element = document.createElementNS(svgNamespace, name);
+                for (const [key, value] of Object.entries(attributes)) {
+                    element.setAttribute(key, value);
+                }
+                if (text !== undefined) element.textContent = text;
+                svg.appendChild(element);
+                return element;
+            }
+
+            document.querySelectorAll('.vitals-chart[data-trend-series]').forEach(chart => {
+                const svg = chart.querySelector('svg');
+                const series = JSON.parse(chart.dataset.trendSeries)
+                    .map(item => ({
+                        ...item,
+                        points: item.points
+                            .map(point => ({ ...point, timestamp: Date.parse(point.recordedAt) }))
+                            .filter(point => Number.isFinite(point.timestamp) && Number.isFinite(point.value))
+                    }))
+                    .filter(item => item.points.length > 0);
+                const points = series.flatMap(item => item.points);
+                if (!svg || points.length === 0) return;
+
+                const values = points.map(point => point.value);
+                const minimum = values.reduce((current, value) => Math.min(current, value), Number.POSITIVE_INFINITY);
+                const maximum = values.reduce((current, value) => Math.max(current, value), Number.NEGATIVE_INFINITY);
+                const padding = maximum === minimum
+                    ? Math.max(Math.abs(maximum) * 0.08, 1)
+                    : (maximum - minimum) * 0.08;
+                const lowerBound = minimum - padding;
+                const upperBound = maximum + padding;
+                const timeStart = points.reduce(
+                    (current, point) => Math.min(current, point.timestamp),
+                    Number.POSITIVE_INFINITY);
+                const timeEnd = points.reduce(
+                    (current, point) => Math.max(current, point.timestamp),
+                    Number.NEGATIVE_INFINITY);
+                const plot = { left: 58, right: 620, top: 24, bottom: 198 };
+                const valueRange = upperBound - lowerBound;
+                const timeRange = timeEnd - timeStart;
+                const scaleX = point => timeRange === 0
+                    ? (plot.left + plot.right) / 2
+                    : plot.left + ((point.timestamp - timeStart) / timeRange) * (plot.right - plot.left);
+                const scaleY = point => plot.bottom - ((point.value - lowerBound) / valueRange) * (plot.bottom - plot.top);
+
+                svg.replaceChildren();
+                for (let tick = 0; tick <= 4; tick++) {
+                    const y = plot.top + ((plot.bottom - plot.top) * tick / 4);
+                    const value = upperBound - (valueRange * tick / 4);
+                    addSvgElement(svg, 'line', {
+                        x1: plot.left, x2: plot.right, y1: y, y2: y,
+                        class: 'vitals-chart-gridline'
+                    });
+                    addSvgElement(svg, 'text', {
+                        x: plot.left - 10, y: y + 4, 'text-anchor': 'end',
+                        class: 'vitals-chart-axis-label'
+                    }, value.toFixed(valueRange < 10 ? 1 : 0));
+                }
+
+                for (const item of series) {
+                    const coordinates = item.points
+                        .map(point => `${scaleX(point)},${scaleY(point)}`)
+                        .join(' ');
+                    addSvgElement(svg, 'polyline', {
+                        points: coordinates,
+                        fill: 'none',
+                        stroke: item.color,
+                        'stroke-width': 3,
+                        'stroke-linecap': 'round',
+                        'stroke-linejoin': 'round'
+                    });
+                    for (const point of item.points) {
+                        const circle = addSvgElement(svg, 'circle', {
+                            cx: scaleX(point), cy: scaleY(point), r: 5,
+                            fill: item.color,
+                            class: 'vitals-chart-point'
+                        });
+                        const title = document.createElementNS(svgNamespace, 'title');
+                        const context = point.context ? ` (${point.context})` : '';
+                        title.textContent = `${item.label}: ${point.value} ${chart.dataset.unit}${context} · ${new Date(point.timestamp).toLocaleString()}`;
+                        circle.appendChild(title);
+                    }
+                }
+
+                addSvgElement(svg, 'text', {
+                    x: plot.left, y: 232, class: 'vitals-chart-date-label'
+                }, new Date(timeStart).toLocaleDateString());
+                addSvgElement(svg, 'text', {
+                    x: plot.right, y: 232, 'text-anchor': 'end',
+                    class: 'vitals-chart-date-label'
+                }, new Date(timeEnd).toLocaleDateString());
+            });
+        })();
+    </script>
+}

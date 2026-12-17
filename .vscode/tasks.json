@@ -7,7 +7,7 @@
             "type": "process",
             "args": [
                 "build",
-                "${workspaceFolder}/O.DND.TA.sln",
+                "${workspaceFolder}/src/O.DND.TA.sln",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary;ForceNoAlign"
             ],
@@ -19,7 +19,7 @@
             "type": "process",
             "args": [
                 "publish",
-                "${workspaceFolder}/O.DND.TA.sln",
+                "${workspaceFolder}/src/O.DND.TA.sln",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary;ForceNoAlign"
             ],
@@ -33,7 +33,7 @@
                 "watch",
                 "run",
                 "--project",
-                "${workspaceFolder}/O.DND.TA.sln"
+                "${workspaceFolder}/src/O.DND.TA.sln"
             ],
             "problemMatcher": "$msCompile"
         }

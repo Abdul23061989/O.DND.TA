@@ -1,0 +1,49 @@
+@{
+    ViewData["Title"] = "Verify OTP";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verify OTP - Doctors Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body class="login-page">
+    <main class="login-card">
+        <a class="button button-secondary otp-back-link" asp-action="Index">Back to Login</a>
+        <h1><i class="fas fa-stethoscope" aria-hidden="true"></i> Verify OTP</h1>
+        <p>Enter the one-time code for your registered mobile @ViewBag.MaskedPhone.</p>
+
+        @if (!string.IsNullOrWhiteSpace(ViewBag.Error as string))
+        {
+            <div class="alert alert-error" role="alert">@ViewBag.Error</div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(ViewBag.DevelopmentOtp as string))
+        {
+            <div class="alert alert-info">
+                For testing (SMS delivery is not configured): <strong>@ViewBag.DevelopmentOtp</strong>
+            </div>
+        }
+
+        <form id="verifyOtpForm" method="post" asp-action="VerifyOtp">
+            <input type="hidden" name="identifier" value="@ViewBag.Identifier" />
+            <label for="otp">Six-digit OTP</label>
+            <input id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code"
+                   pattern="[0-9]{6}" maxlength="6" required />
+            @Html.AntiForgeryToken()
+        </form>
+        <div class="otp-actions">
+            <button class="button button-primary" type="submit" form="verifyOtpForm">Verify OTP</button>
+            <form method="post" asp-action="RequestOtp">
+                <input type="hidden" name="identifier" value="@ViewBag.Identifier" />
+                @Html.AntiForgeryToken()
+                <button class="button button-secondary" type="submit">Resend OTP</button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

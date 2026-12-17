@@ -1,0 +1,156 @@
+@{
+    ViewData["Title"] = "Patient Login";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Patient Login - Patient Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .login-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 2.5rem;
+            width: 100%; max-width: 420px;
+        }
+        .login-header {
+            text-align: center; margin-bottom: 2rem;
+        }
+        .login-header h1 {
+            margin: 0 0 0.5rem 0;
+            color: #2c3e50;
+            font-size: 1.8rem;
+        }
+        .login-header p {
+            margin: 0;
+            color: #7f8c8d;
+            font-size: 0.95rem;
+        }
+        .form-group { margin-bottom: 1.5rem; }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        input[type="text"], input[type="password"], input[type="tel"] {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border: 1px solid #d8dde8;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus, input[type="password"]:focus, input[type="tel"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .btn-login {
+            width: 100%;
+            padding: 0.9rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        .btn-login:active {
+            transform: translateY(0);
+        }
+        .error-message {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: flex; align-items: center; gap: 0.75rem;
+        }
+        .alert-danger { color: #b91c1c; }
+        .info-text {
+            background: #ecf0ff;
+            color: #3730a3;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1><i class="fas fa-user" aria-hidden="true"></i> Patient Portal</h1>
+            <p>Login with your CUPID and Mobile Number</p>
+        </div>
+
+        @if (ViewData.ModelState.ErrorCount > 0)
+        {
+            @foreach (var modelState in ViewData.ModelState.Values)
+            {
+                @foreach (var error in modelState.Errors)
+                {
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>@error.ErrorMessage</span>
+                    </div>
+                }
+            }
+        }
+
+        <form method="post" asp-action="Login">
+            <div class="form-group">
+                <label for="cupid">CUPID (Patient ID) <span style="color: #ef476f;">*</span></label>
+                <input type="text" id="cupid" name="cupid" placeholder="Enter your CUPID" required />
+            </div>
+
+            <div class="form-row" style="display: flex; gap: 1rem;">
+                <div class="form-group" style="flex: 1;">
+                    <label for="countryCode">Country Code <span style="color: #ef476f;">*</span></label>
+                    <select id="countryCode" name="countryCode" required style="width: 100%; padding: 0.85rem 1rem; border: 1px solid #d8dde8; border-radius: 8px; font-size: 1rem;">
+                        <option value="">Select Code</option>
+                        @foreach (var code in CountryCodes.All)
+                        {
+                            <option value="@code.Value" selected="@(ViewBag.CountryCode as string == code.Value)">@code.Label</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label for="mobileNumber">Mobile Number <span style="color: #ef476f;">*</span></label>
+                    <input type="tel" id="mobileNumber" name="mobileNumber" placeholder="Enter mobile number" required />
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+        </form>
+
+        <div class="info-text">
+            <strong>Patient ID Help:</strong> Your CUPID is your unique patient identifier provided during registration.
+            <br><br>
+            <a href="/Login/SendOtp" style="color: #667eea; text-decoration: none;">Login with OTP instead</a>
+        </div>
+    </div>
+</body>
+</html>

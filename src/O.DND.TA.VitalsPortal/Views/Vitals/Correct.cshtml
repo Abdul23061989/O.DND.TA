@@ -1,0 +1,40 @@
+@model VitalCorrectionForm
+@{
+    ViewData["Title"] = "Correct Vital Entry";
+    var original = (PatientVitalResponse)ViewBag.Original;
+}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">APPEND-ONLY CORRECTION</p>
+        <h1>Correct vital entry</h1>
+        <p>The original measurement will be marked void. The correction will be saved as a separate entry with its own timestamp.</p>
+    </div>
+</section>
+
+<div class="panel">
+    <p>Original recorded @original.RecordedAt.ToLocalTime().ToString("MMM d, yyyy · h:mm tt") for patient @original.PatientId.</p>
+    <form method="post" asp-action="Correct" asp-route-vitalId="@original.VitalId" asp-route-patientId="@original.PatientId" class="vitals-form">
+        <div asp-validation-summary="ModelOnly" class="alert alert-error"></div>
+        <div class="field">
+            <label asp-for="Reason">Why is this entry being corrected?</label>
+            <input asp-for="Reason" required maxlength="500" />
+        </div>
+        <div class="metric-grid">
+            <div class="field"><label asp-for="SystolicBp">Systolic BP <small>mmHg</small></label><input asp-for="SystolicBp" type="number" min="50" max="300" /></div>
+            <div class="field"><label asp-for="DiastolicBp">Diastolic BP <small>mmHg</small></label><input asp-for="DiastolicBp" type="number" min="30" max="200" /></div>
+            <div class="field"><label asp-for="HeartRate">Heart rate <small>bpm</small></label><input asp-for="HeartRate" type="number" min="1" max="300" /></div>
+            <div class="field"><label asp-for="TemperatureC">Temperature <small>°C</small></label><input asp-for="TemperatureC" type="number" step="0.1" min="25" max="45" /></div>
+            <div class="field"><label asp-for="TemperatureSite">Temperature site</label><input asp-for="TemperatureSite" maxlength="32" /></div>
+            <div class="field"><label asp-for="Spo2Percent">Oxygen saturation <small>%</small></label><input asp-for="Spo2Percent" type="number" step="0.1" min="0" max="100" /></div>
+            <div class="field"><label asp-for="RespiratoryRate">Respiratory rate <small>breaths/min</small></label><input asp-for="RespiratoryRate" type="number" min="1" max="100" /></div>
+            <div class="field"><label asp-for="HeightCm">Height <small>cm</small></label><input asp-for="HeightCm" type="number" step="0.1" min="20" max="250" /></div>
+            <div class="field"><label asp-for="WeightKg">Weight <small>kg</small></label><input asp-for="WeightKg" type="number" step="0.1" min="0.1" max="500" /></div>
+        </div>
+        <p class="hint">BMI is recalculated from height and weight.</p>
+        <div class="field"><label asp-for="Notes">Notes</label><textarea asp-for="Notes" rows="3" maxlength="2000"></textarea></div>
+        @Html.AntiForgeryToken()
+        <button type="submit" class="button button-primary">Void and save correction</button>
+        <a class="text-link" asp-action="Index" asp-route-patientId="@original.PatientId">Cancel</a>
+    </form>
+</div>

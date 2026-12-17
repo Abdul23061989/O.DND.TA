@@ -1,0 +1,54 @@
+@{
+    ViewData["Title"] = "Upload Lab Report";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">LABORATORY DOCUMENT INTAKE</span>
+        <h1>Upload a report or scan</h1>
+        <p>Files are assigned to a patient's CUPID and attributed to your LabTechID.</p>
+    </div>
+    <span class="patient-tag"><i class="fas fa-user-shield" aria-hidden="true"></i> @ViewBag.LabTechID</span>
+</section>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success" role="status">@message</div>
+}
+
+<section class="panel">
+    <div class="panel-heading">
+        <div>
+            <h2>New patient document</h2>
+            <p>Upload an original report or scan. Documents are stored as an append-only patient record.</p>
+        </div>
+    </div>
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-error" role="alert"></div>
+    <form method="post" asp-action="Upload" enctype="multipart/form-data">
+        <div class="form-grid">
+            <div class="field">
+                <label for="patientId">Patient CUPID</label>
+                <input id="patientId" name="patientId" autocomplete="off" required maxlength="450" />
+            </div>
+            <div class="field">
+                <label for="title">Report title</label>
+                <input id="title" name="title" placeholder="e.g. Complete Blood Count" required maxlength="200" />
+            </div>
+        </div>
+        <div class="field">
+            <label for="file">Report or scan file <small>(max 100 MB)</small></label>
+            <input id="file" name="file" type="file"
+                   accept=".pdf,.dcm,.dicom,.jpg,.jpeg,.png,.tif,.tiff,.csv,.json,.xml,.hl7,.txt,.nii,.nii.gz,.nrrd,.mha,.mhd,.zip"
+                   required />
+        </div>
+        <p class="hint">
+            Accepted: PDF; JPEG, PNG and TIFF; DICOM; NIfTI, NRRD and MetaImage; FHIR JSON/XML, CDA, HL7 v2, CSV and ZIP archives.
+            Reports are made available only in the matching patient's portal.
+        </p>
+        @Html.AntiForgeryToken()
+        <button class="button button-primary" type="submit">
+            <i class="fas fa-cloud-arrow-up" aria-hidden="true"></i> Upload document
+        </button>
+    </form>
+</section>

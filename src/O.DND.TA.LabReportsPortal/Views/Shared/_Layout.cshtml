@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Lab Reports Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" asp-controller="Reports" asp-action="Index">
+            <i class="fas fa-file-medical" aria-hidden="true"></i> Lab Reports Portal
+        </a>
+        @if (Context.Session.GetString("LabTechID") is string labTechId)
+        {
+            <div class="staff-session">
+                <span>@Context.Session.GetString("LabTechName") · @labTechId</span>
+                <form method="post" asp-controller="Login" asp-action="Logout">
+                    <button class="button button-outline" type="submit">Sign out</button>
+                </form>
+            </div>
+        }
+    </header>
+    <main class="page-container">
+        @RenderBody()
+    </main>
+</body>
+</html>

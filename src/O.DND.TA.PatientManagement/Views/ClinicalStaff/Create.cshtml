@@ -1,0 +1,72 @@
+@model O.DND.TA.PatientManagement.Shared.Models.CreateClinicalStaffRequest
+
+@{
+    ViewData["Title"] = "Add Clinical Staff";
+}
+
+<div class="page-card">
+    <div class="page-header">
+        <div class="page-header-title-row">
+            <h2>Add Nurse / Medical Assistant</h2>
+            <a class="btn btn-secondary" asp-action="Index">Back to Clinical Staff</a>
+        </div>
+        <p>The staff member will sign in to the Vitals Portal using the generated Staff ID and a one-time code sent to their registered mobile.</p>
+    </div>
+
+    <div asp-validation-summary="ModelOnly" class="error-message"></div>
+    <form method="post" asp-action="Create">
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label asp-for="FirstName">First name</label>
+                <input asp-for="FirstName" required maxlength="100" />
+                <span asp-validation-for="FirstName" class="error-message"></span>
+            </div>
+            <div class="form-group half-width">
+                <label asp-for="LastName">Last name</label>
+                <input asp-for="LastName" required maxlength="100" />
+                <span asp-validation-for="LastName" class="error-message"></span>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label asp-for="Role">Clinical role</label>
+                <select asp-for="Role" required>
+                    <option value="">Select a role</option>
+                    <option value="NURSE">Nurse</option>
+                    <option value="MEDICAL_ASSISTANT">Medical Assistant</option>
+                </select>
+            </div>
+            <div class="form-group half-width">
+                <label asp-for="IdType">Government ID type</label>
+                <select asp-for="IdType" required>
+                    <option value="">Select ID type</option>
+                    <option value="Passport">Passport</option>
+                    <option value="Aadhar">Aadhar</option>
+                    <option value="PAN">PAN</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label asp-for="IdentificationNumber">Government ID number</label>
+                <input asp-for="IdentificationNumber" required maxlength="100" />
+            </div>
+            <div class="form-group half-width">
+                <label asp-for="CountryCode">Mobile country code</label>
+                <select asp-for="CountryCode" required>
+                    <option value="">Select code</option>
+                    @foreach (var code in CountryCodes.All)
+                    {
+                        <option value="@code.Value">@code.Label</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label asp-for="PhoneNumber">Mobile number</label>
+            <input asp-for="PhoneNumber" type="tel" autocomplete="tel-national" required maxlength="24" />
+            <small>OTP delivery follows the existing Doctor Portal configuration. Development OTPs are shown in the Vitals Portal.</small>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-user-plus"></i> Create staff account</button>
+    </form>
+</div>

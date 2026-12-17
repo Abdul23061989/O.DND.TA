@@ -1,0 +1,51 @@
+@model O.DND.TA.PatientPortal.Models.PatientReportsViewModel
+
+@{
+    ViewData["Title"] = "Reports & Scans";
+}
+
+<section class="page-card patient-reports-page">
+    <header class="patient-reports-header">
+        <div>
+            <span class="patient-reports-eyebrow">YOUR HEALTH RECORD</span>
+            <h1><i class="fas fa-file-medical"></i> Reports &amp; Scans</h1>
+            <p>Lab reports and scan documents shared by your care team.</p>
+        </div>
+        <span class="patient-reports-readonly"><i class="fas fa-lock"></i> Read only</span>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="vitals-error" role="alert">@Model.ErrorMessage</div>
+    }
+    else if (Model.Reports.Count == 0)
+    {
+        <div class="vitals-empty-state">
+            <span class="vitals-empty-icon"><i class="fas fa-folder-open"></i></span>
+            <h3>No reports or scans yet</h3>
+            <p>Documents uploaded by your care team will appear here.</p>
+        </div>
+    }
+    else
+    {
+        <div class="patient-report-list">
+            @foreach (var report in Model.Reports)
+            {
+                <article class="patient-report-card">
+                    <span class="patient-report-icon"><i class="fas fa-file-medical"></i></span>
+                    <div class="patient-report-details">
+                        <h2>@report.Title</h2>
+                        <p>@report.Format <span aria-hidden="true">·</span> @report.FileName</p>
+                        <p>Uploaded by @report.LabTechnicianName</p>
+                        <time datetime="@report.UploadedAt.ToString("O")">
+                            @report.UploadedAt.ToLocalTime().ToString("MMM d, yyyy · h:mm tt")
+                        </time>
+                    </div>
+                    <a class="btn btn-primary" asp-action="Download" asp-route-reportId="@report.ReportId">
+                        <i class="fas fa-download"></i> View / Download
+                    </a>
+                </article>
+            }
+        </div>
+    }
+</section>

@@ -1,0 +1,272 @@
+@model O.DND.TA.PatientManagement.Shared.Models.Patient
+
+@{
+    ViewData["Title"] = "Update Patient";
+}
+
+<div class="page-card">
+    <div class="page-header">
+        <div class="page-header-title-row">
+            <h2>Update Patient</h2>
+            <a class="form-close-button" href="@Url.Action("Index", "Patients")" aria-label="Close edit form" title="Close">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </a>
+        </div>
+        <p>Update patient details and submit to save the changes.</p>
+    </div>
+
+    @if (ViewData.ModelState.ErrorCount > 0)
+    {
+        <div asp-validation-summary="All" class="error-message"></div>
+    }
+
+    <form method="post" asp-action="Edit" id="updateForm">
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="ProfileImageUrl" />
+        <input type="hidden" asp-for="Landmark" />
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label asp-for="FirstName">First Name <span style="color:#ef476f;">*</span></label>
+                <input asp-for="FirstName" required />
+            </div>
+            <div class="form-group half-width">
+                <label asp-for="LastName">Last Name <span style="color:#ef476f;">*</span></label>
+                <input asp-for="LastName" required />
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label asp-for="Email">Email Address</label>
+                <input asp-for="Email" type="email" />
+            </div>
+            <div class="form-group half-width">
+                <label asp-for="Occupation">Occupation</label>
+                <input asp-for="Occupation" />
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group" style="flex: 1 1 200px;">
+                <label asp-for="CountryCode">Country Code</label>
+                <select asp-for="CountryCode">
+                    <option value="">Select Code</option>
+                    @foreach (var code in CountryCodes.All)
+                    {
+                        <option value="@code.Value">@code.Label</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group" style="flex: 1.5 1 250px;">
+                <label asp-for="PhoneNumber">Mobile Number</label>
+                <input asp-for="PhoneNumber" type="tel" />
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label asp-for="IdType">ID Type <span style="color:#ef476f;">*</span></label>
+                <select asp-for="IdType" id="IdType" required>
+                    <option value="">Select ID Type</option>
+                    <option value="Passport">Passport</option>
+                    <option value="Aadhar">Aadhar</option>
+                    <option value="PAN">PAN</option>
+                </select>
+            </div>
+            <div class="form-group half-width">
+                <label asp-for="IdentificationNumber">ID Number <span style="color:#ef476f;">*</span></label>
+                <input asp-for="IdentificationNumber" id="IdentificationNumber" required />
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label asp-for="DateOfBirth">Date of Birth <span style="color:#ef476f;">*</span></label>
+                <input asp-for="DateOfBirth" type="date" data-fp-mode="dob" required id="dob" />
+            </div>
+            <div class="form-group half-width">
+                <label>Age</label>
+                <input type="text" id="age" readonly value="@Model.Age" />
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label asp-for="Gender">Gender <span style="color:#ef476f;">*</span></label>
+                <select asp-for="Gender" required>
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group half-width">
+                <label asp-for="MaritalStatus">Marital Status</label>
+                <select asp-for="MaritalStatus">
+                    <option value="">Select Status</option>
+                    <option value="Married">Married</option>
+                    <option value="Unmarried">Unmarried</option>
+                    <option value="Divorced">Divorced</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group" style="max-width:50%;">
+            <label asp-for="NumberOfChildren">Number of Children</label>
+            <input asp-for="NumberOfChildren" type="number" min="0" />
+        </div>
+
+        <!-- Patient Address Section -->
+        <h3 style="margin-top:1.5rem;margin-bottom:1rem;color:var(--primary);border-bottom:2px solid #e2e8f0;padding-bottom:0.5rem;">
+            <i class="fas fa-map-location-dot"></i> Patient Address
+        </h3>
+        <div class="form-group">
+            <label asp-for="AddressStreet1">Street Address 1</label>
+            <input asp-for="AddressStreet1" />
+        </div>
+        <div class="form-group">
+            <label asp-for="AddressStreet2">Street Address 2</label>
+            <input asp-for="AddressStreet2" />
+        </div>
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label asp-for="AddressCity">City</label>
+                <select asp-for="AddressCity">
+                    <option value="">Select City</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Bangalore">Bangalore</option>
+                    <option value="Hyderabad">Hyderabad</option>
+                    <option value="Pune">Pune</option>
+                    <option value="Chennai">Chennai</option>
+                    <option value="Kolkata">Kolkata</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group half-width">
+                <label asp-for="AddressState">State</label>
+                <select asp-for="AddressState">
+                    <option value="">Select State</option>
+                    <option value="Maharashtra">Maharashtra</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Karnataka">Karnataka</option>
+                    <option value="Telangana">Telangana</option>
+                    <option value="Tamil Nadu">Tamil Nadu</option>
+                    <option value="West Bengal">West Bengal</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group" style="max-width:50%;">
+            <label asp-for="AddressPincode">Pincode</label>
+            <input asp-for="AddressPincode" />
+        </div>
+        <div class="form-group half-width">
+            <label asp-for="Country">Country <span style="color:#ef476f;">*</span></label>
+            <input asp-for="Country" placeholder="Country" required />
+        </div>
+
+        <!-- Insurance Section -->
+        <h3 style="margin-top:1.5rem;margin-bottom:1rem;color:var(--primary);border-bottom:2px solid #e2e8f0;padding-bottom:0.5rem;">
+            <i class="fas fa-shield"></i> Insurance Information
+        </h3>
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label asp-for="InsuranceCompanyName">Insurance Company Name</label>
+                <input asp-for="InsuranceCompanyName" />
+            </div>
+            <div class="form-group half-width">
+                <label asp-for="InsurancePolicyNumber">Policy Number</label>
+                <input asp-for="InsurancePolicyNumber" />
+            </div>
+        </div>
+
+        <!-- Emergency Contact Section -->
+        <h3 style="margin-top:1.5rem;margin-bottom:1rem;color:var(--primary);border-bottom:2px solid #e2e8f0;padding-bottom:0.5rem;">
+            <i class="fas fa-phone"></i> Emergency Contact Details
+        </h3>
+        <div class="form-row">
+            <div class="form-group half-width">
+                <label asp-for="EmergencyContactFirstName">First Name</label>
+                <input asp-for="EmergencyContactFirstName" />
+            </div>
+            <div class="form-group half-width">
+                <label asp-for="EmergencyContactLastName">Last Name</label>
+                <input asp-for="EmergencyContactLastName" />
+            </div>
+        </div>
+        <div class="form-group" style="max-width:50%;">
+            <label asp-for="RelationshipWithPatient">Relationship with Patient</label>
+            <select asp-for="RelationshipWithPatient">
+                <option value="">Select</option>
+                <option value="Parent">Parent</option>
+                <option value="Spouse">Spouse</option>
+                <option value="Sibling">Sibling</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="updateBtn" disabled><i class="fas fa-save"></i> Update</button>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('updateForm');
+    var updateBtn = document.getElementById('updateBtn');
+    var inputs = Array.from(form.querySelectorAll('input:not([type=hidden]), select'));
+    var initial = {};
+    inputs.forEach(function (i) { initial[i.name] = i.value; });
+
+    function checkChanged() {
+        updateBtn.disabled = !inputs.some(function (i) { return i.value !== initial[i.name]; });
+    }
+    inputs.forEach(function (i) {
+        i.addEventListener('input', checkChanged);
+        i.addEventListener('change', checkChanged);
+    });
+
+    var dobEl = document.getElementById('dob');
+    if (dobEl) {
+        dobEl.addEventListener('change', function () {
+            var dob = new Date(this.value);
+            if (!isNaN(dob)) {
+                var today = new Date();
+                var age = today.getFullYear() - dob.getFullYear();
+                if (today.getMonth() < dob.getMonth() || (today.getMonth() === dob.getMonth() && today.getDate() < dob.getDate())) age--;
+                document.getElementById('age').value = age;
+            }
+            checkChanged();
+        });
+    }
+
+    document.getElementById('IdType').addEventListener('change', checkChanged);
+
+    // Auto-select country based on state or pincode (basic heuristic)
+    function autoSelectCountry() {
+        var stateEl = document.querySelector('[name="AddressState"]');
+        var pincodeEl = document.querySelector('[name="AddressPincode"]');
+        var countryEl = document.querySelector('[name="Country"]');
+        if (!countryEl) return;
+        var state = stateEl ? stateEl.value : '';
+        var pincode = pincodeEl ? pincodeEl.value : '';
+        var indianStates = ['Maharashtra','Delhi','Karnataka','Telangana','Tamil Nadu','West Bengal'];
+        if (indianStates.includes(state) || (pincode && pincode.trim().length === 6)) {
+            countryEl.value = 'India';
+        }
+    }
+
+    var stateEl = document.querySelector('[name="AddressState"]');
+    var pincodeEl = document.querySelector('[name="AddressPincode"]');
+    if (stateEl) stateEl.addEventListener('change', function() { autoSelectCountry(); checkChanged(); });
+    if (pincodeEl) pincodeEl.addEventListener('input', function() { autoSelectCountry(); checkChanged(); });
+    // Run once on load
+    autoSelectCountry();
+
+    form.addEventListener('submit', function (e) {
+        if (!confirm('Are you sure you want to update this patient record?')) e.preventDefault();
+    });
+
+    checkChanged();
+});
+</script>
+}

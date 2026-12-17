@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Vitals Portal</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" asp-controller="Vitals" asp-action="Index">Vitals Portal</a>
+        @if (Context.Session.GetString("VitalsStaffId") is string staffId)
+        {
+            <div class="staff-session">
+                <span>@Context.Session.GetString("VitalsStaffName") (@Context.Session.GetString("VitalsStaffRole")?.Replace('_', ' '))</span>
+                <form method="post" asp-controller="Login" asp-action="Logout">
+                    <button class="button button-outline" type="submit">Sign out</button>
+                </form>
+            </div>
+        }
+    </header>
+    <main class="page-container">
+        @RenderBody()
+    </main>
+</body>
+</html>

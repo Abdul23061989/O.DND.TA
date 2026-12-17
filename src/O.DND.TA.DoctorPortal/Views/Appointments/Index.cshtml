@@ -1,0 +1,292 @@
+@model List<Appointment>
+@{
+    ViewData["Title"] = "My Appointments";
+    var selectedView = ViewBag.SelectedView as string ?? "upcoming";
+}
+
+<section class="appointments-card">
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">DOCTORS PORTAL</p>
+            <h1>My Appointments</h1>
+            <p>Welcome, @ViewBag.DoctorName. Appointments are private to your doctor account.</p>
+        </div>
+        <form method="get" class="view-filter">
+            <label for="view">Appointments</label>
+            <select id="view" name="view" onchange="this.form.submit()">
+                @if (selectedView == "upcoming")
+                {
+                    <option value="upcoming" selected>Future appointments</option>
+                    <option value="history">History appointments</option>
+                }
+                else
+                {
+                    <option value="upcoming">Future appointments</option>
+                    <option value="history" selected>History appointments</option>
+                }
+            </select>
+        </form>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(ViewBag.Error as string))
+    {
+        <div class="alert alert-error" role="alert">@ViewBag.Error</div>
+    }
+    else if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <h2>No @(selectedView == "history" ? "past" : "future") appointments</h2>
+            <p>@(selectedView == "history" ? "Completed appointments will appear here." : "Your upcoming appointments will appear here.")</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="appointments-table">
+                <caption class="visually-hidden">@(selectedView == "history" ? "Past" : "Future") appointments</caption>
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Time Zone</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var appointment in Model)
+                    {
+                        <tr>
+                            <td>
+                                <button type="button" class="patient-details-trigger"
+                                        data-patient-id="@appointment.PatientId"
+                                        data-patient-name="@appointment.PatientFirstName @appointment.PatientLastName"
+                                        aria-controls="patientDetailsDialog" aria-expanded="false">
+                                    @appointment.PatientFirstName @appointment.PatientLastName
+                                </button>
+                            </td>
+                            <td>@appointment.AppointmentDateTime.ToString("dd MMM yyyy")</td>
+                            <td>@appointment.AppointmentDateTime.ToString("hh:mm tt")</td>
+                            <td>@appointment.TimeZone</td>
+                            <td><span class="status">@appointment.Status</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<div id="patientDetailsDialog" class="patient-dialog-backdrop" role="presentation" hidden>
+    <section class="patient-dialog" role="dialog" aria-modal="true" aria-labelledby="patientDialogTitle">
+        <div class="patient-dialog-heading">
+            <div>
+                <p class="eyebrow">PATIENT DETAILS</p>
+                <h2 id="patientDialogTitle">Patient details</h2>
+            </div>
+            <button type="button" class="patient-dialog-close" aria-label="Close patient details">&times;</button>
+        </div>
+        <p id="patientDetailsMessage" class="patient-details-message" role="status" aria-live="polite"></p>
+        <div id="patientDetailsContent" hidden>
+            <dl class="patient-details-grid">
+                <div><dt>Date of birth</dt><dd id="patientDateOfBirth"></dd></div>
+                <div><dt>Age</dt><dd id="patientAge"></dd></div>
+                <div><dt>Gender</dt><dd id="patientGender"></dd></div>
+                <div><dt>Phone</dt><dd id="patientPhone"></dd></div>
+                <div><dt>Email</dt><dd id="patientEmail"></dd></div>
+            </dl>
+            <h3>Appointment history</h3>
+            <div class="table-scroll">
+                <table class="appointments-table">
+                    <caption class="visually-hidden">This doctor's appointment history with this patient</caption>
+                    <thead><tr><th>Date</th><th>Time</th><th>Time zone</th><th>Status</th></tr></thead>
+                    <tbody id="patientAppointmentHistory"></tbody>
+                </table>
+            </div>
+            <section class="patient-vitals-section" aria-labelledby="patientVitalsHeading">
+                <h3 id="patientVitalsHeading">Vitals</h3>
+                <div id="patientVitals" class="patient-vitals-list">
+                    <p class="patient-details-message">Loading vitals…</p>
+                </div>
+            </section>
+            <section class="clinical-history-note" aria-labelledby="clinicalHistoryHeading">
+                <h3 id="clinicalHistoryHeading">Medical history</h3>
+                <p>No separate clinical-history records are currently available in the system.</p>
+            </section>
+        </div>
+    </section>
+</div>
+
+<script>
+(() => {
+    const dialog = document.getElementById('patientDetailsDialog');
+    const title = document.getElementById('patientDialogTitle');
+    const message = document.getElementById('patientDetailsMessage');
+    const content = document.getElementById('patientDetailsContent');
+    const closeButton = dialog.querySelector('.patient-dialog-close');
+    const triggerSelector = '.patient-details-trigger';
+    let activeTrigger = null;
+
+    function closeDialog() {
+        dialog.hidden = true;
+        if (activeTrigger) {
+            activeTrigger.setAttribute('aria-expanded', 'false');
+            activeTrigger.focus();
+            activeTrigger = null;
+        }
+    }
+
+    function addCell(row, value) {
+        const cell = document.createElement('td');
+        cell.textContent = value || '—';
+        row.appendChild(cell);
+    }
+
+    function renderVitals(vitals) {
+        const container = document.getElementById('patientVitals');
+        container.replaceChildren();
+
+        if (!Array.isArray(vitals) || vitals.length === 0) {
+            const emptyMessage = document.createElement('p');
+            emptyMessage.className = 'patient-details-message';
+            emptyMessage.textContent = 'No vitals have been recorded for this patient.';
+            container.appendChild(emptyMessage);
+            return;
+        }
+
+        for (const vital of vitals) {
+            const measurements = vital.measurements || {};
+            const card = document.createElement('article');
+            card.className = 'patient-vital-record' + (vital.isVoided ? ' is-voided' : '');
+
+            const header = document.createElement('div');
+            header.className = 'patient-vital-header';
+            const attribution = document.createElement('p');
+            const recordedAt = new Date(vital.recordedAt);
+            const role = vital.recordedRole === 'MEDICAL_ASSISTANT'
+                ? 'Medical Assistant'
+                : vital.recordedRole === 'NURSE' ? 'Nurse' : 'Clinical staff';
+            const staffName = vital.recordedByName || vital.recordedBy || 'Unknown staff';
+            attribution.textContent = `Recorded by ${role}: ${staffName} · ${recordedAt.toLocaleString()}`;
+            header.appendChild(attribution);
+
+            if (vital.isVoided) {
+                const status = document.createElement('span');
+                status.className = 'vital-status-voided';
+                status.textContent = 'Voided';
+                header.appendChild(status);
+            } else if (measurements.systolicBp > 140 || measurements.diastolicBp > 90) {
+                const alert = document.createElement('span');
+                alert.className = 'vital-status-alert';
+                alert.textContent = 'High BP';
+                header.appendChild(alert);
+            }
+            card.appendChild(header);
+
+            const values = [
+                ['Blood pressure', measurements.systolicBp != null && measurements.diastolicBp != null
+                    ? `${measurements.systolicBp}/${measurements.diastolicBp} mmHg` : null],
+                ['Heart rate', measurements.heartRate != null ? `${measurements.heartRate} bpm` : null],
+                ['Temperature', measurements.temperatureC != null
+                    ? `${measurements.temperatureC} °C${measurements.temperatureSite ? ` (${measurements.temperatureSite})` : ''}` : null],
+                ['Oxygen saturation', measurements.spo2Percent != null ? `${measurements.spo2Percent}%` : null],
+                ['Respiratory rate', measurements.respiratoryRate != null ? `${measurements.respiratoryRate} breaths/min` : null],
+                ['Height', measurements.heightCm != null ? `${measurements.heightCm} cm` : null],
+                ['Weight', measurements.weightKg != null ? `${measurements.weightKg} kg` : null],
+                ['BMI', measurements.bmi != null ? measurements.bmi : null]
+            ].filter(([, value]) => value != null);
+
+            const list = document.createElement('dl');
+            list.className = 'patient-vital-measurements';
+            for (const [label, value] of values) {
+                const item = document.createElement('div');
+                const term = document.createElement('dt');
+                term.textContent = label;
+                const detail = document.createElement('dd');
+                detail.textContent = value;
+                item.append(term, detail);
+                list.appendChild(item);
+            }
+            card.appendChild(list);
+
+            if (vital.isVoided && vital.voidReason) {
+                const reason = document.createElement('p');
+                reason.className = 'patient-vital-note';
+                reason.textContent = `Correction reason: ${vital.voidReason}`;
+                card.appendChild(reason);
+            }
+            if (vital.notes) {
+                const notes = document.createElement('p');
+                notes.className = 'patient-vital-note';
+                notes.textContent = vital.notes;
+                card.appendChild(notes);
+            }
+            container.appendChild(card);
+        }
+    }
+
+    document.addEventListener('click', async (event) => {
+        const trigger = event.target.closest(triggerSelector);
+        if (!trigger) {
+            if (event.target === dialog) closeDialog();
+            return;
+        }
+
+        activeTrigger = trigger;
+        trigger.setAttribute('aria-expanded', 'true');
+        title.textContent = trigger.dataset.patientName + ' — Patient details';
+        message.textContent = 'Loading patient details…';
+        content.hidden = true;
+        dialog.hidden = false;
+        closeButton.focus();
+
+        try {
+            const query = new URLSearchParams({ patientId: trigger.dataset.patientId });
+            const response = await fetch('@Url.Action("PatientDetails", "Appointments")?' + query, {
+                headers: { Accept: 'application/json' }
+            });
+            if (response.status === 401) {
+                window.location.assign('@Url.Action("Index", "Login")');
+                return;
+            }
+            if (!response.ok) throw new Error('Patient details could not be loaded.');
+
+            const patient = await response.json();
+            renderVitals(patient.vitals || []);
+            const birthDateParts = patient.dateOfBirth?.split('-').map(Number);
+            document.getElementById('patientDateOfBirth').textContent =
+                birthDateParts?.length === 3
+                    ? new Date(birthDateParts[0], birthDateParts[1] - 1, birthDateParts[2]).toLocaleDateString()
+                    : '—';
+            document.getElementById('patientAge').textContent =
+                Number.isInteger(patient.age) && patient.age >= 0 ? patient.age + ' years' : '—';
+            document.getElementById('patientGender').textContent = patient.gender || '—';
+            document.getElementById('patientPhone').textContent =
+                [patient.countryCode, patient.phoneNumber].filter(Boolean).join(' ') || '—';
+            document.getElementById('patientEmail').textContent = patient.email || '—';
+
+            const history = document.getElementById('patientAppointmentHistory');
+            history.replaceChildren();
+            for (const appointment of patient.appointmentHistory || []) {
+                const row = document.createElement('tr');
+                const date = new Date(appointment.appointmentDateTime);
+                addCell(row, date.toLocaleDateString());
+                addCell(row, date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+                addCell(row, appointment.timeZone);
+                addCell(row, appointment.status);
+                history.appendChild(row);
+            }
+
+            message.textContent = '';
+            content.hidden = false;
+        } catch {
+            message.textContent = 'Patient details could not be loaded. Please try again.';
+        }
+    });
+
+    closeButton.addEventListener('click', closeDialog);
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !dialog.hidden) closeDialog();
+    });
+})();
+</script>

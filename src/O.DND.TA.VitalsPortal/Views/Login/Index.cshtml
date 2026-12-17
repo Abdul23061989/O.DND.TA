@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "Staff Sign In";
+}
+
+<section class="login-card">
+    <h1>Vitals Portal</h1>
+    <p>Sign in with the Staff ID issued by your administrator. Only Nurses and Medical Assistants can enter vitals.</p>
+    @if (ViewBag.Error is string error)
+    {
+        <div class="alert alert-error" role="alert">@error</div>
+    }
+    <form method="post" asp-action="RequestOtp">
+        <label for="staffId">Staff ID</label>
+        <input id="staffId" name="staffId" autocomplete="username" required />
+        <button class="button button-primary" type="submit">Send sign-in code</button>
+        @Html.AntiForgeryToken()
+    </form>
+</section>

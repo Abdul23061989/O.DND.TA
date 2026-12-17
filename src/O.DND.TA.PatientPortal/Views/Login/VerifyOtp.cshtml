@@ -1,0 +1,41 @@
+@{
+    ViewData["Title"] = "Verify OTP";
+}
+
+<div class="page-card">
+    <div class="otp-back-link">
+        <a href="/Login" class="btn btn-secondary">Back to Login</a>
+    </div>
+    <div class="page-header">
+        <h2>Verify OTP</h2>
+        <p>Enter the OTP sent to your registered mobile number</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ViewBag.Error as string))
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+
+    @if (!string.IsNullOrEmpty(ViewBag.OtpHint as string))
+    {
+        <div class="alert alert-info">Development OTP (SMS delivery is not configured): <strong>@ViewBag.OtpHint</strong></div>
+    }
+
+    <form id="verifyOtpForm" method="post" asp-action="VerifyOtp">
+        <input type="hidden" name="identifier" value="@ViewBag.Identifier" />
+        <div class="form-group">
+            <label for="otp">OTP <span style="color:#ef476f;">*</span></label>
+            <input id="otp" name="otp" type="text" placeholder="Enter 6-digit OTP" required maxlength="6" />
+        </div>
+        @Html.AntiForgeryToken()
+    </form>
+
+    <div class="otp-actions">
+        <button type="submit" form="verifyOtpForm" class="btn btn-primary">Verify OTP</button>
+        <form method="post" asp-action="SendOtp">
+            <input type="hidden" name="identifier" value="@ViewBag.Identifier" />
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-secondary">Resend OTP</button>
+        </form>
+    </div>
+</div>

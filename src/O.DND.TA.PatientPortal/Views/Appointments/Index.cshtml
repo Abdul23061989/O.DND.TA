@@ -1,0 +1,64 @@
+@model List<O.DND.TA.PatientManagement.Shared.Models.Appointment>
+@{
+    ViewData["Title"] = "My Appointments";
+}
+
+<div class="page-card">
+    <div class="page-header">
+        <h2>My Appointments</h2>
+        <p>View your scheduled appointments</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ViewBag.Message as string))
+    {
+        <div class="alert alert-info">@ViewBag.Message</div>
+    }
+
+    @if (!string.IsNullOrEmpty(ViewBag.Error as string))
+    {
+        <div class="alert alert-danger" role="alert">@ViewBag.Error</div>
+    }
+    <div class="appointments-list">
+        <div class="appointments-table-wrapper">
+            <table class="appointments-table" aria-label="My appointments">
+                <caption class="visually-hidden">My appointments</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Doctor</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Time</th>
+                        <th scope="col">Time Zone</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!string.IsNullOrEmpty(ViewBag.Error as string))
+                    {
+                        <tr>
+                            <td class="appointments-no-data" colspan="5">Appointments are unavailable right now.</td>
+                        </tr>
+                    }
+                    else if (Model.Count == 0)
+                    {
+                        <tr>
+                            <td class="appointments-no-data" colspan="5">No appointments found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var appointment in Model)
+                        {
+                            <tr>
+                                <td>@appointment.DoctorName</td>
+                                <td>@appointment.AppointmentDateTime.ToString("dd MMM yyyy")</td>
+                                <td>@appointment.AppointmentDateTime.ToString("hh:mm tt")</td>
+                                <td>@appointment.TimeZone</td>
+                                <td><span class="appointment-status">@appointment.Status</span></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,155 @@
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Patient Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="/css/site.css" />
+@{
+    var primaryColor = HttpContextAccessor.HttpContext?.Session.GetString("PrimaryColor") ?? "#2ec4b6";
+    var headerBgColor = HttpContextAccessor.HttpContext?.Session.GetString("HeaderBgColor") ?? primaryColor;
+    var headerTextColor = HttpContextAccessor.HttpContext?.Session.GetString("HeaderTextColor") ?? "#ffffff";
+    var contrastTextColor = HttpContextAccessor.HttpContext?.Session.GetString("ContrastTextColor") ?? "#ffffff";
+}
+    <style>
+        :root {
+            --primary: @primaryColor;
+            --header-bg: @headerBgColor;
+            --header-text: @headerTextColor;
+            --contrast-text: @contrastTextColor;
+        }
+    </style>
+</head>
+@{
+    var theme = HttpContextAccessor.HttpContext?.Session.GetString("Theme") ?? "light";
+    var loggedInPatient = HttpContextAccessor.HttpContext?.Session.GetString("PatientName");
+    var profileImageUrl = HttpContextAccessor.HttpContext?.Session.GetString("ProfileImageUrl") ?? "/images/default-profile.svg";
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString()?.ToLower() ?? "";
+    var bodyClass = theme == "dark" ? "app-body dark-theme" : "app-body";
+}
+<body class="@bodyClass">
+    <header class="app-header">
+        <div class="header-left">
+            @if (!string.IsNullOrEmpty(loggedInPatient))
+            {
+                <button id="sidebarToggle" class="sidebar-toggle-header" type="button"
+                        aria-label="Toggle navigation" aria-controls="appSidebar" aria-expanded="true"
+                        title="Toggle navigation">
+                    <span class="hamburger-icon" aria-hidden="true">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </span>
+                </button>
+            }
+            <div class="brand">
+                <span class="brand-title">Patient Portal</span>
+            </div>
+        </div>
+        <div class="header-right">
+            @if (!string.IsNullOrEmpty(loggedInPatient))
+            {
+                <div class="header-clock" id="headerClock"></div>
+                <span class="user-badge"><strong>@loggedInPatient</strong></span>
+                <div class="profile-dropdown-wrapper">
+                    <button class="profile-pic-btn" id="profilePicBtn" title="User Menu" data-profile-url="@profileImageUrl">
+                        <img id="profileImage" src="@profileImageUrl" alt="Profile" class="profile-pic" />
+                    </button>
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <a href="/Settings" class="dropdown-item">
+                            <i class="fas fa-cog"></i> <span>Settings</span>
+                        </a>
+                        <a href="/Login/Logout" class="dropdown-item logout-item" onclick="return confirm('Are you sure you want to logout?');">
+                            <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </header>
+
+    <div class="app-layout">
+        @if (!string.IsNullOrEmpty(loggedInPatient))
+        {
+            <aside class="app-sidebar" id="appSidebar">
+                <nav class="sidebar-nav">
+                    <a href="/Profile" class="@(ctrl == "profile" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"><i class="fas fa-user"></i> <span>My Profile</span></a>
+                    <a href="/Profile/History" class="@(ctrl == "profile" && ViewContext.RouteData.Values["action"]?.ToString() == "History" ? "active" : "")"><i class="fas fa-history"></i> <span>History</span></a>
+                    <a href="/Profile/Vitals" class="@(ctrl == "profile" && ViewContext.RouteData.Values["action"]?.ToString() == "Vitals" ? "active" : "")"><i class="fas fa-heartbeat"></i> <span>My Vitals</span></a>
+                    <a href="/Reports" class="@(ctrl == "reports" ? "active" : "")"><i class="fas fa-file-medical"></i> <span>Reports &amp; Scans</span></a>
+                    <a href="/Appointments" class="@(ctrl == "appointments" ? "active" : "")"><i class="fas fa-calendar-alt"></i> <span>My Appointments</span></a>
+                </nav>
+                <div class="sidebar-bottom">
+                </div>
+            </aside>
+        }
+        <main role="main" class="container app-main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // ── Profile Dropdown ────────────────────────────────────────
+            var profileBtn = document.getElementById("profilePicBtn");
+            var profileDropdown = document.getElementById("profileDropdown");
+            if (profileBtn && profileDropdown) {
+                profileBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    profileDropdown.classList.toggle('show');
+                });
+                document.addEventListener('click', function (e) {
+                    if (!profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+                        profileDropdown.classList.remove('show');
+                    }
+                });
+            }
+
+            // ── Header Clock ────────────────────────────────────────
+            function updateClock() {
+                var now = new Date();
+                var hours = String(now.getHours()).padStart(2, '0');
+                var minutes = String(now.getMinutes()).padStart(2, '0');
+                var clock = document.getElementById('headerClock');
+                if (clock) {
+                    clock.textContent = hours + ':' + minutes;
+                }
+            }
+            updateClock();
+            setInterval(updateClock, 60000);
+
+            // ──── Sidebar Toggle ─────────────────────────────────────────
+            var sidebarToggle = document.getElementById('sidebarToggle');
+            var sidebar = document.getElementById('appSidebar');
+            if (sidebarToggle && sidebar) {
+                var storedCollapsed = localStorage.getItem('patientPortalSidebarCollapsed');
+                var collapsed = storedCollapsed === null
+                    ? window.matchMedia('(max-width: 600px)').matches
+                    : storedCollapsed === 'true';
+                sidebar.classList.toggle('collapsed', collapsed);
+                updateSidebarToggle(collapsed);
+
+                sidebarToggle.addEventListener('click', function () {
+                    sidebar.classList.toggle('collapsed');
+                    var isCollapsed = sidebar.classList.contains('collapsed');
+                    localStorage.setItem('patientPortalSidebarCollapsed', isCollapsed.toString());
+                    updateSidebarToggle(isCollapsed);
+                });
+
+                function updateSidebarToggle(isCollapsed) {
+                    var label = isCollapsed ? 'Expand navigation' : 'Collapse navigation';
+                    sidebarToggle.setAttribute('aria-expanded', (!isCollapsed).toString());
+                    sidebarToggle.setAttribute('aria-label', label);
+                    sidebarToggle.title = label;
+                }
+            }
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

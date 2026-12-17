@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "Verify Sign-In Code";
+}
+
+<section class="login-card">
+    <a class="button button-secondary otp-back-link" asp-action="Index">Back to Login</a>
+    <span class="eyebrow">SECURE STAFF ACCESS</span>
+    <h1>Verify your sign-in</h1>
+    <p>Enter the six-digit code sent to @ViewBag.MaskedPhone for LabTechID <strong>@ViewBag.StaffId</strong>.</p>
+    @if (ViewBag.DevelopmentOtp is string developmentOtp)
+    {
+        <p class="dev-code">Development OTP: <strong>@developmentOtp</strong></p>
+    }
+    @if (ViewBag.Error is string error)
+    {
+        <div class="alert alert-error" role="alert">@error</div>
+    }
+    <form id="verifyOtpForm" method="post" asp-action="VerifyOtp">
+        <input type="hidden" name="staffId" value="@ViewBag.StaffId" />
+        @Html.AntiForgeryToken()
+        <label for="otp">One-time code</label>
+        <input id="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
+    </form>
+    <div class="otp-actions">
+        <button class="button button-primary" type="submit" form="verifyOtpForm">Verify OTP</button>
+        <form method="post" asp-action="RequestOtp">
+            <input type="hidden" name="staffId" value="@ViewBag.StaffId" />
+            @Html.AntiForgeryToken()
+            <button class="button button-secondary" type="submit">Resend OTP</button>
+        </form>
+    </div>
+</section>

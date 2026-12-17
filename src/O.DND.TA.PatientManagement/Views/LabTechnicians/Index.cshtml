@@ -1,0 +1,203 @@
+@model IReadOnlyList<O.DND.TA.PatientManagement.Shared.Models.ClinicalStaffResponse>
+
+@{
+    ViewData["Title"] = "Lab Technicians";
+    var labReportsPortalUrl = Environment.GetEnvironmentVariable("LabReportsPortalUrl") ?? "https://localhost:5118";
+}
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success"><strong>✓</strong> @message</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="error-message">@error</div>
+}
+
+<div class="page-action-row">
+    <a class="btn btn-primary" asp-action="Create"><i class="fas fa-user-plus"></i> Add Lab Technician</a>
+    <a class="btn btn-secondary" asp-action="Export"><i class="fas fa-download"></i> Export</a>
+    <a class="btn btn-secondary" href="@labReportsPortalUrl" target="_blank" rel="noopener noreferrer">
+        <i class="fas fa-file-medical"></i> Lab Reports Portal <i class="fas fa-external-link-alt"></i>
+    </a>
+    <input type="text" id="searchInput" placeholder="Search lab technicians..." aria-label="Search lab technicians" />
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state"><p>No Lab Technician accounts have been created.</p></div>
+}
+else
+{
+    <div class="table-card">
+        <div class="pagination-bar">
+            <div class="page-size-row">
+                Show <select id="pageSizeSelect">
+                    <option value="25" selected>25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select> per page
+            </div>
+            <div class="pagination-controls" id="paginationControls"></div>
+            <span class="table-info" id="tableInfo"></span>
+        </div>
+        <table class="patient-table">
+            <thead>
+                <tr>
+                    <th>LabTechID</th>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Mobile</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="labTechnicianTableBody">
+            @foreach (var technician in Model)
+            {
+                var mobile = $"{technician.CountryCode} {technician.PhoneNumber}";
+                <tr data-search="@technician.Id @technician.FirstName @technician.LastName @mobile">
+                    <td>
+                        <div class="identifier-cell">
+                            <button type="button" class="staff-id-link"
+                                    data-staff-id="@technician.Id"
+                                    data-staff-name="@technician.FirstName @technician.LastName"
+                                    data-staff-role="Lab Technician"
+                                    data-staff-mobile="@mobile"
+                                    title="View technician details">
+                                @technician.Id
+                            </button>
+                            <button type="button" class="copy-id-button btn-icon" data-copy-text="@technician.Id" data-copy-label="LabTechID"
+                                    aria-label="Copy LabTechID" title="Copy LabTechID">
+                                <i class="far fa-copy" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </td>
+                    <td>@technician.FirstName</td>
+                    <td>@technician.LastName</td>
+                    <td>@mobile</td>
+                    <td>
+                        <div style="display:flex; gap:0.6rem; align-items:center;">
+                            <a class="btn btn-secondary" asp-action="Edit" asp-route-id="@technician.Id">Edit</a>
+                            <form method="post" asp-action="Delete" asp-route-id="@technician.Id"
+                                  onsubmit="return confirm('Remove this Lab Technician\x27s sign-in access?');"
+                                  style="display:inline; margin:0; padding:0;">
+                                <button type="submit" class="btn btn-remove">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+
+<dialog id="staffDetailsDialog" class="staff-details-dialog" aria-labelledby="staffDetailsName">
+    <button type="button" class="staff-details-close" aria-label="Close staff details" title="Close"
+            onclick="document.getElementById('staffDetailsDialog').close()">
+        <i class="fas fa-times" aria-hidden="true"></i>
+    </button>
+    <h2 id="staffDetailsName"></h2>
+    <dl>
+        <div><dt>LabTechID</dt><dd id="staffDetailsId"></dd></div>
+        <div><dt>Role</dt><dd id="staffDetailsRole"></dd></div>
+        <div><dt>Mobile</dt><dd id="staffDetailsMobile"></dd></div>
+    </dl>
+</dialog>
+
+@section Scripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var staffDetailsDialog = document.getElementById('staffDetailsDialog');
+    document.querySelectorAll('.staff-id-link').forEach(function (button) {
+        button.addEventListener('click', function () {
+            document.getElementById('staffDetailsName').textContent = button.dataset.staffName;
+            document.getElementById('staffDetailsId').textContent = button.dataset.staffId;
+            document.getElementById('staffDetailsRole').textContent = button.dataset.staffRole;
+            document.getElementById('staffDetailsMobile').textContent = button.dataset.staffMobile;
+            staffDetailsDialog.showModal();
+        });
+    });
+
+    var searchInput = document.getElementById('searchInput');
+    var tableBody = document.getElementById('labTechnicianTableBody');
+    if (!searchInput || !tableBody) return;
+
+    var allRows = Array.from(tableBody.querySelectorAll('tr[data-search]'));
+    var filteredRows = allRows.slice();
+    var currentPage = 1;
+    var pageSize = 25;
+
+    function renderPage() {
+        var total = filteredRows.length;
+        var totalPages = Math.max(1, Math.ceil(total / pageSize));
+        currentPage = Math.min(currentPage, totalPages);
+        var start = (currentPage - 1) * pageSize;
+        var visibleRows = new Set(filteredRows.slice(start, start + pageSize));
+        allRows.forEach(function (row) {
+            row.style.display = visibleRows.has(row) ? '' : 'none';
+        });
+
+        var info = document.getElementById('tableInfo');
+        if (info) {
+            info.textContent = 'Showing ' + Math.min(start + 1, total) + '–' +
+                Math.min(start + pageSize, total) + ' of ' + total;
+        }
+        renderControls(totalPages);
+    }
+
+    function renderControls(totalPages) {
+        var controls = document.getElementById('paginationControls');
+        if (!controls) return;
+        controls.replaceChildren();
+        if (totalPages <= 1) return;
+
+        controls.appendChild(createButton('Back', currentPage === 1, function () {
+            if (currentPage > 1) { currentPage--; renderPage(); }
+        }));
+        for (var page = 1; page <= totalPages; page++) {
+            (function (pageNumber) {
+                var button = createButton(String(pageNumber), false, function () {
+                    currentPage = pageNumber;
+                    renderPage();
+                });
+                if (pageNumber === currentPage) button.classList.add('active');
+                controls.appendChild(button);
+            })(page);
+        }
+        controls.appendChild(createButton('Next', currentPage === totalPages, function () {
+            if (currentPage < totalPages) { currentPage++; renderPage(); }
+        }));
+    }
+
+    function createButton(label, disabled, onClick) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.className = 'page-btn';
+        button.disabled = disabled;
+        button.addEventListener('click', onClick);
+        return button;
+    }
+
+    searchInput.addEventListener('input', function () {
+        var query = searchInput.value.trim().toLowerCase();
+        filteredRows = allRows.filter(function (row) {
+            return row.getAttribute('data-search').toLowerCase().includes(query);
+        });
+        currentPage = 1;
+        renderPage();
+    });
+
+    var pageSizeSelect = document.getElementById('pageSizeSelect');
+    if (pageSizeSelect) {
+        pageSizeSelect.addEventListener('change', function () {
+            pageSize = Number.parseInt(this.value, 10);
+            currentPage = 1;
+            renderPage();
+        });
+    }
+    renderPage();
+});
+</script>
+}

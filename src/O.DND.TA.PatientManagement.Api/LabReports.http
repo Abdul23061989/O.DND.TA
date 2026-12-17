@@ -1,0 +1,33 @@
+@baseUrl = https://localhost:7111
+@patientId = replace-with-patient-cupid
+@reportId = rep_replace-with-report-id
+@labTechSessionToken = replace-with-lab-technician-session-token
+@patientPortalKey = replace-with-patient-portal-reports-key
+
+### Upload a report (replace ./report.pdf with a supported local file)
+POST {{baseUrl}}/api/lab-reports
+X-Vitals-Session: {{labTechSessionToken}}
+Content-Type: multipart/form-data; boundary=LabReportBoundary
+
+--LabReportBoundary
+Content-Disposition: form-data; name="PatientId"
+
+{{patientId}}
+--LabReportBoundary
+Content-Disposition: form-data; name="Title"
+
+Complete Blood Count
+--LabReportBoundary
+Content-Disposition: form-data; name="File"; filename="report.pdf"
+Content-Type: application/pdf
+
+< ./report.pdf
+--LabReportBoundary--
+
+### List reports for a patient
+GET {{baseUrl}}/api/lab-reports/patients/{{patientId}}
+X-Patient-Portal-Key: {{patientPortalKey}}
+
+### Download one patient-owned report
+GET {{baseUrl}}/api/lab-reports/patients/{{patientId}}/{{reportId}}/file
+X-Patient-Portal-Key: {{patientPortalKey}}

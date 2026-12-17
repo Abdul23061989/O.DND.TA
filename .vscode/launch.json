@@ -10,9 +10,9 @@
             "request": "launch",
             "preLaunchTask": "build",
             // If you have changed target frameworks, make sure to update the program path.
-            "program": "${workspaceFolder}/O.DND.TA.PatientManagement/bin/Debug/net10.0/O.DND.TA.PatientManagement.dll",
+            "program": "${workspaceFolder}/src/O.DND.TA.PatientManagement/bin/Debug/net11.0/O.DND.TA.PatientManagement.dll",
             "args": [],
-            "cwd": "${workspaceFolder}/O.DND.TA.PatientManagement",
+            "cwd": "${workspaceFolder}/src/O.DND.TA.PatientManagement",
             "stopAtEntry": false,
             // Enable launching a web browser when ASP.NET Core starts. For more information: https://aka.ms/VSCode-CS-LaunchJson-WebBrowser
             "serverReadyAction": {
@@ -23,7 +23,7 @@
                 "ASPNETCORE_ENVIRONMENT": "Development"
             },
             "sourceFileMap": {
-                "/Views": "${workspaceFolder}/Views"
+                "/Views": "${workspaceFolder}/src/O.DND.TA.PatientManagement/Views"
             }
         },
         {

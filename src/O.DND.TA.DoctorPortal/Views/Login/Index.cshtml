@@ -1,0 +1,33 @@
+@{
+    ViewData["Title"] = "Doctor Sign In";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Doctor Sign In - Doctors Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body class="login-page">
+    <main class="login-card">
+        <div class="login-icon" aria-hidden="true"><i class="fas fa-stethoscope"></i></div>
+        <h1>Doctors Portal</h1>
+        <p>Sign in with your Doctor ID or registered Aadhar, Passport, or PAN number.</p>
+
+        @if (!string.IsNullOrWhiteSpace(ViewBag.Error as string))
+        {
+            <div class="alert alert-error" role="alert">@ViewBag.Error</div>
+        }
+
+        <form method="post" asp-action="RequestOtp">
+            <label for="identifier">Doctor ID or Government ID</label>
+            <input id="identifier" name="identifier" type="text" autocomplete="username" required />
+            <button class="button button-primary button-full" type="submit">Continue with OTP</button>
+        </form>
+        <p class="login-footnote">A one-time code will be requested for the mobile number registered to your doctor account.</p>
+    </main>
+</body>
+</html>

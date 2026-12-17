@@ -1,0 +1,19 @@
+@{
+    ViewData["Title"] = "Lab Technician Sign In";
+}
+
+<section class="login-card">
+    <span class="eyebrow">SECURE STAFF ACCESS</span>
+    <h1>Lab Reports Portal</h1>
+    <p>Enter the LabTechID provided by your administrator. A one-time code will be sent to the registered mobile.</p>
+    @if (ViewBag.Error is string error)
+    {
+        <div class="alert alert-error" role="alert">@error</div>
+    }
+    <form method="post" asp-action="RequestOtp">
+        <label for="staffId">LabTechID</label>
+        <input id="staffId" name="staffId" autocomplete="username" required />
+        @Html.AntiForgeryToken()
+        <button class="button button-primary" type="submit">Send sign-in code</button>
+    </form>
+</section>

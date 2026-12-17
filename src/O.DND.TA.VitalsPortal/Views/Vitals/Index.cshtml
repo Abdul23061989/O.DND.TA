@@ -1,0 +1,151 @@
+@model VitalsIndexViewModel
+
+@{
+    ViewData["Title"] = "Patient Vitals";
+    var selectedAppointments = Model.Appointments
+        .Where(appointment => appointment.PatientId == Model.SelectedPatientId)
+        .OrderByDescending(appointment => appointment.AppointmentDateTime)
+        .ToList();
+}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">CLINICAL WORKSPACE</p>
+        <h1>Patient vitals</h1>
+        <p>Every submission is saved as a new, timestamped clinic record.</p>
+    </div>
+</section>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success" role="status">@message</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-error" role="alert">@error</div>
+}
+@if (Model.ErrorMessage is not null)
+{
+    <div class="alert alert-error" role="alert">@Model.ErrorMessage</div>
+}
+
+<section class="panel">
+    <h2>Record a visit</h2>
+    <form method="post" asp-action="Record" class="vitals-form">
+        <div class="form-grid">
+            <div class="field">
+                <label for="PatientId">Patient <span class="required">*</span></label>
+                <select id="PatientId" name="PatientId" required>
+                    <option value="">Select a patient</option>
+                    @foreach (var patient in Model.Patients)
+                    {
+                        <option value="@patient.Id" selected="@(patient.Id == Model.SelectedPatientId)">
+                            @patient.FirstName @patient.LastName · @patient.Id
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="AppointmentId">Appointment (optional)</label>
+                <select id="AppointmentId" name="AppointmentId">
+                    <option value="">No linked appointment</option>
+                    @foreach (var appointment in selectedAppointments)
+                    {
+                        <option value="@appointment.Id">@appointment.AppointmentDateTime.ToString("g") · @appointment.DoctorName · @appointment.Status</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="metric-grid">
+            <div class="field"><label for="SystolicBp">Systolic BP <small>mmHg</small></label><input id="SystolicBp" name="SystolicBp" type="number" min="50" max="300" /></div>
+            <div class="field"><label for="DiastolicBp">Diastolic BP <small>mmHg</small></label><input id="DiastolicBp" name="DiastolicBp" type="number" min="30" max="200" /></div>
+            <div class="field"><label for="HeartRate">Heart rate <small>bpm</small></label><input id="HeartRate" name="HeartRate" type="number" min="1" max="300" /></div>
+            <div class="field"><label for="TemperatureC">Temperature <small>°C</small></label><input id="TemperatureC" name="TemperatureC" type="number" step="0.1" min="25" max="45" /></div>
+            <div class="field"><label for="TemperatureSite">Temperature site</label><select id="TemperatureSite" name="TemperatureSite"><option value="">Not specified</option><option>Oral</option><option>Ear</option><option>Forehead</option><option>Axillary</option></select></div>
+            <div class="field"><label for="Spo2Percent">Oxygen saturation <small>%</small></label><input id="Spo2Percent" name="Spo2Percent" type="number" step="0.1" min="0" max="100" /></div>
+            <div class="field"><label for="RespiratoryRate">Respiratory rate <small>breaths/min</small></label><input id="RespiratoryRate" name="RespiratoryRate" type="number" min="1" max="100" /></div>
+            <div class="field"><label for="HeightCm">Height <small>cm</small></label><input id="HeightCm" name="HeightCm" type="number" step="0.1" min="20" max="250" /></div>
+            <div class="field"><label for="WeightKg">Weight <small>kg</small></label><input id="WeightKg" name="WeightKg" type="number" step="0.1" min="0.1" max="500" /></div>
+        </div>
+        <p class="hint">BMI is calculated automatically when both height and weight are entered.</p>
+        <div class="field">
+            <label for="Notes">Notes</label>
+            <textarea id="Notes" name="Notes" rows="3" maxlength="2000" placeholder="Optional clinical notes"></textarea>
+        </div>
+        @Html.AntiForgeryToken()
+        <button type="submit" class="button button-primary">Save vitals</button>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="panel-heading">
+        <div><h2>Vital history</h2><p>Select a patient above to view recorded entries.</p></div>
+        @if (Model.SelectedPatientId is not null)
+        {
+            <span class="patient-tag">Patient @Model.SelectedPatientId</span>
+        }
+    </div>
+    @if (Model.Vitals.Count == 0)
+    {
+        <p class="empty-state">No vital entries for this patient yet.</p>
+    }
+    else
+    {
+        <div class="history-list">
+        @foreach (var vital in Model.Vitals)
+        {
+            var m = vital.Measurements;
+            var highBloodPressure = m.SystolicBp > 140 || m.DiastolicBp > 90;
+            <article class="history-card @(vital.IsVoided ? "voided" : "")">
+                <div class="history-topline">
+                    <div>
+                        <time datetime="@vital.RecordedAt.ToString("O")">@vital.RecordedAt.ToLocalTime().ToString("MMM d, yyyy · h:mm tt")</time>
+                        <span class="history-meta">@vital.RecordedRole.Replace('_', ' ') · @vital.RecordedByName</span>
+                    </div>
+                    <div>
+                        @if (vital.IsVoided)
+                        {
+                            <span class="status-voided">Voided</span>
+                        }
+                        else if (highBloodPressure)
+                        {
+                            <span class="status-alert">Elevated BP</span>
+                        }
+                    </div>
+                </div>
+                @if (vital.IsVoided)
+                {
+                    <p class="void-reason">Reason: @vital.VoidReason · Corrected by entry @vital.CorrectionVitalId</p>
+                }
+                <div class="measurement-list">
+                    <span class="@(highBloodPressure && (m.SystolicBp > 140 || m.DiastolicBp > 90) ? "measurement-alert" : "")">BP: @(m.SystolicBp?.ToString() ?? "—") / @(m.DiastolicBp?.ToString() ?? "—") mmHg</span>
+                    <span>Heart rate: @(m.HeartRate?.ToString() ?? "—") bpm</span>
+                    <span>Temperature: @(m.TemperatureC?.ToString("0.0") ?? "—") °C @(m.TemperatureSite is null ? "" : $"({m.TemperatureSite})")</span>
+                    <span>SpO₂: @(m.Spo2Percent?.ToString("0.#") ?? "—")%</span>
+                    <span>Respiratory: @(m.RespiratoryRate?.ToString() ?? "—") /min</span>
+                    <span>Height: @(m.HeightCm?.ToString("0.#") ?? "—") cm</span>
+                    <span>Weight: @(m.WeightKg?.ToString("0.#") ?? "—") kg</span>
+                    <span>BMI: @(m.Bmi?.ToString("0.0") ?? "—")</span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(vital.Notes))
+                {
+                    <p class="history-notes">@vital.Notes</p>
+                }
+                @if (!vital.IsVoided)
+                {
+                    <a class="text-link" asp-action="Correct" asp-route-vitalId="@vital.VitalId">Void and enter correction</a>
+                }
+            </article>
+        }
+        </div>
+    }
+</section>
+
+<script>
+document.getElementById('PatientId').addEventListener('change', function () {
+    if (this.value) {
+        window.location.href = '/Vitals?patientId=' + encodeURIComponent(this.value);
+    }
+});
+</script>
