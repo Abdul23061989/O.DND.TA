@@ -4,6 +4,8 @@ COPY ["global.json", "./"]
 COPY ["src/O.DND.TA.DoctorPortal/O.DND.TA.DoctorPortal.csproj", "src/O.DND.TA.DoctorPortal/"]
 COPY ["src/O.DND.TA.PatientManagement.Shared/O.DND.TA.PatientManagement.Shared.csproj", "src/O.DND.TA.PatientManagement.Shared/"]
 COPY ["src/O.DND.TA.PatientManagement.ServiceDefaults/O.DND.TA.PatientManagement.ServiceDefaults.csproj", "src/O.DND.TA.PatientManagement.ServiceDefaults/"]
+COPY ["src/O.DND.TA.DesignSystem/O.DND.TA.DesignSystem.csproj", "src/O.DND.TA.DesignSystem/"]
+
 RUN dotnet restore "src/O.DND.TA.DoctorPortal/O.DND.TA.DoctorPortal.csproj"
 COPY . .
 WORKDIR /src/src/O.DND.TA.DoctorPortal
