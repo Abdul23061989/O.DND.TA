@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/O.DND.TA.DesignSystem/css/design-system.css" asp-append-version="true" />
 @{
     var primaryColor = HttpContextAccessor.HttpContext?.Session.GetString("PrimaryColor") ?? "#2ec4b6";
     var headerBgColor = HttpContextAccessor.HttpContext?.Session.GetString("HeaderBgColor") ?? primaryColor;
@@ -48,6 +49,7 @@
                 </button>
             }
             <div class="brand">
+                <i class="fas fa-hospital-user brand-mark" aria-hidden="true"></i>
                 <span class="brand-title">OralCare360 Management System</span>
             </div>
         </div>

@@ -1,3 +1,4 @@
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,25 +6,125 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Lab Reports Portal</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <link rel="stylesheet" href="/css/site.css" />
+    <link rel="stylesheet" href="/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/O.DND.TA.DesignSystem/css/design-system.css" asp-append-version="true" />
 </head>
-<body>
-    <header class="site-header">
-        <a class="brand" asp-controller="Reports" asp-action="Index">
-            <i class="fas fa-file-medical" aria-hidden="true"></i> Lab Reports Portal
-        </a>
-        @if (Context.Session.GetString("LabTechID") is string labTechId)
-        {
-            <div class="staff-session">
-                <span>@Context.Session.GetString("LabTechName") · @labTechId</span>
-                <form method="post" asp-controller="Login" asp-action="Logout">
-                    <button class="button button-outline" type="submit">Sign out</button>
-                </form>
-            </div>
-        }
+@{
+    var labTechId = Context.Session.GetString("LabTechID");
+    var labTechName = Context.Session.GetString("LabTechName");
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString()?.ToLower() ?? "";
+}
+<body class="app-body">
+    <header class="app-header">
+        <div class="header-left">
+            @if (!string.IsNullOrEmpty(labTechId))
+            {
+                <button id="sidebarToggle" class="sidebar-toggle-header" type="button"
+                        aria-label="Toggle navigation" aria-controls="appSidebar" aria-expanded="true"
+                        title="Toggle navigation">
+                    <span class="hamburger-icon" aria-hidden="true">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </span>
+                </button>
+            }
+            <a class="brand" asp-controller="Reports" asp-action="Index">
+                <i class="fas fa-file-medical brand-mark" aria-hidden="true"></i>
+                <span class="brand-title">Lab Reports Portal</span>
+            </a>
+        </div>
+        <div class="header-right">
+            @if (!string.IsNullOrEmpty(labTechId))
+            {
+                <div class="header-clock" id="headerClock"></div>
+                <span class="user-badge"><i class="fas fa-flask" aria-hidden="true"></i> <strong>@labTechName · @labTechId</strong></span>
+                <div class="profile-dropdown-wrapper">
+                    <button class="profile-pic-btn" id="profilePicBtn" title="User Menu">
+                        <i class="fas fa-flask"></i>
+                    </button>
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <form method="post" asp-controller="Login" asp-action="Logout" style="margin:0;">
+                            <button class="dropdown-item logout-item" type="submit" style="width:100%;border:0;background:none;cursor:pointer;font:inherit;">
+                                <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
     </header>
-    <main class="page-container">
-        @RenderBody()
-    </main>
+
+    <div class="app-layout">
+        @if (!string.IsNullOrEmpty(labTechId))
+        {
+            <aside class="app-sidebar" id="appSidebar">
+                <nav class="sidebar-nav" aria-label="Lab Reports Portal Navigation">
+                    <a href="/Reports" class="@(ctrl == "reports" ? "active" : "")">
+                        <i class="fas fa-file-medical" aria-hidden="true"></i><span>Upload &amp; View Reports</span>
+                    </a>
+                </nav>
+            </aside>
+        }
+        <main role="main" class="container app-main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Profile Dropdown
+            var profileBtn = document.getElementById("profilePicBtn");
+            var profileDropdown = document.getElementById("profileDropdown");
+            if (profileBtn && profileDropdown) {
+                profileBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    profileDropdown.classList.toggle('show');
+                });
+                document.addEventListener('click', function (e) {
+                    if (!e.target.closest('.profile-dropdown-wrapper')) {
+                        profileDropdown.classList.remove('show');
+                    }
+                });
+            }
+
+            // Live Clock
+            var headerClockEl = document.getElementById("headerClock");
+            function updateHeaderClock() {
+                if (!headerClockEl) return;
+                var now = new Date();
+                var t = now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+                var d = now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata', month: 'short', day: 'numeric', year: 'numeric' });
+                headerClockEl.innerHTML = '<i class="far fa-clock"></i> ' + t + ' | ' + d;
+            }
+            setInterval(updateHeaderClock, 1000);
+            updateHeaderClock();
+
+            // Sidebar Toggle
+            var sidebar = document.getElementById("appSidebar");
+            var toggleBtn = document.getElementById("sidebarToggle");
+            if (toggleBtn && sidebar) {
+                var storedCollapsed = localStorage.getItem('labReportsPortalSidebarCollapsed');
+                var collapsed = storedCollapsed === null ? window.matchMedia('(max-width: 600px)').matches : storedCollapsed === 'true';
+                sidebar.classList.toggle('collapsed', collapsed);
+                updateSidebarToggle(collapsed);
+
+                toggleBtn.addEventListener('click', function () {
+                    sidebar.classList.toggle('collapsed');
+                    var isCollapsed = sidebar.classList.contains('collapsed');
+                    localStorage.setItem('labReportsPortalSidebarCollapsed', isCollapsed.toString());
+                    updateSidebarToggle(isCollapsed);
+                });
+
+                function updateSidebarToggle(isCollapsed) {
+                    var label = isCollapsed ? 'Expand navigation' : 'Collapse navigation';
+                    toggleBtn.setAttribute('aria-expanded', (!isCollapsed).toString());
+                    toggleBtn.setAttribute('aria-label', label);
+                    toggleBtn.title = label;
+                }
+            }
+        });
+    </script>
+    @RenderSection("Scripts", required: false)
 </body>
 </html>

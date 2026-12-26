@@ -1,18 +1,9 @@
 @{
     ViewData["Title"] = "Verify OTP";
-    Layout = null;
 }
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Verify OTP - Doctors Portal</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <link rel="stylesheet" href="/css/site.css" />
-</head>
-<body class="login-page">
-    <main class="login-card">
+
+<section class="login-card">
+        <span class="eyebrow">CLINICIAN ACCESS</span>
         <a class="button button-secondary otp-back-link" asp-action="Index">Back to Login</a>
         <h1><i class="fas fa-stethoscope" aria-hidden="true"></i> Verify OTP</h1>
         <p>Enter the one-time code for your registered mobile @ViewBag.MaskedPhone.</p>
@@ -44,6 +35,4 @@
                 <button class="button button-secondary" type="submit">Resend OTP</button>
             </form>
         </div>
-    </main>
-</body>
-</html>
+</section>
